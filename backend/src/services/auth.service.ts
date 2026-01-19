@@ -1,12 +1,20 @@
 import prisma from '../database';
 import jwt from 'jsonwebtoken';
 import { comparePassword, hashPassword } from '../utils/hash';
+import { ActivityLogService } from './activity-log.service';
+import { ActivityAction } from '../types/activity.types';
 
 export class AuthService {
+
+    private activityLogService: ActivityLogService;
+
+    constructor() {
+        this.activityLogService = new ActivityLogService();
+    }
     async registerUser(data: any) {
         const { fullName, email, password } = data;
 
-        // Validasi manual jika data kosong (safety net)
+
         if (!fullName || !email || !password) {
             throw new Error("Full name, email, and password are required");
         }
@@ -25,14 +33,7 @@ export class AuthService {
 
         const hashedPassword = process.env.NODE_ENV === 'development' ? password : await hashPassword(password);
 
-        // Safety check: ensure hashing actually changed the value (skip in dev)
-        if (process.env.NODE_ENV !== 'development' && (!hashedPassword || hashedPassword === password)) {
-            const error: any = new Error('Failed to hash password');
-            error.status = 500;
-            throw error;
-        }
-
-        const created = await prisma.user.create({
+        const newUser = await prisma.user.create({
             data: {
                 full_name: fullName,
                 email,
@@ -44,24 +45,32 @@ export class AuthService {
                     }
                 }
             },
+
             select: {
                 id: true,
                 email: true,
                 full_name: true,
-                profile: {
-                    select: { username: true }
+                profile: { 
+                    select : { username: true }
                 }
             }
         });
 
-        // In development, include a short debug log (do not expose plaintext password)
+        await this.activityLogService.log(
+            newUser.id,
+            ActivityAction.REGISTER,
+            `User registered with email: ${email}`
+        );
+
         if (process.env.NODE_ENV === 'development') {
-            // Log the password (in dev it's plain text for debugging)
-            console.log(`User created: ${created.email} (id: ${created.id}) password: ${hashedPassword}`);
+            console.log(`registerUser: new user created with email=${email}, id=${newUser.id}`);
         }
 
-        return created;
+        return newUser
     }
+    
+    
+    
     async loginUser(data: any) {
         const { email, password } = data;
 
@@ -105,6 +114,12 @@ export class AuthService {
             process.env.JWT_SECRET || 'super_secret_key',
             { expiresIn: '1d' }
         )
+
+        await this.activityLogService.log(
+            user.id,
+            ActivityAction.LOGIN,
+            "User logged in successfully"
+        );
 
         return {
             accessToken: token,
