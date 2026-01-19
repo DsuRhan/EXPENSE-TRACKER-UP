@@ -1,3 +1,4 @@
+// src/services/categoryWalletApi.ts
 import api from './api';
 
 export interface Category {

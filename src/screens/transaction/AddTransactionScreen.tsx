@@ -38,7 +38,7 @@ const AddTransactionScreen: React.FC<Props> = ({ navigation }) => {
   const [selectedCategory, setSelectedCategory] = useState<Category>();
   const [date, setDate] = useState(new Date());
   const [note, setNote] = useState('');
-  const [_showDatePicker, setShowDatePicker] = useState(false);
+  const [showDatePicker, setShowDatePicker] = useState(false);
   const [loading, setLoading] = useState(false);
 
   // Data mock kategori (nanti ambil dari API/context)
@@ -275,14 +275,14 @@ const AddTransactionScreen: React.FC<Props> = ({ navigation }) => {
       </ScrollView>
 
       {/* Date Picker Modal */}
-      {/* {showDatePicker && (
+      {showDatePicker && (
         <DateTimePicker
           value={date}
           mode="date"
           display="spinner"
           onChange={handleDateChange}
         />
-      )} */}
+      )}
     </View>
   );
 };

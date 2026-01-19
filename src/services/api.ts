@@ -1,3 +1,4 @@
+//src/services/api.ts
 import axios from 'axios';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { NativeModules } from 'react-native';
@@ -22,7 +23,7 @@ const getDevApiBase = (): string => {
   }
 
   // Fallback to device ipv4 (works with adb reverse on physical devices)
-  return 'http://172.10.2.241:5000/api';
+  return 'http://172.10.2.58:5000/api';
 };
 
 // We'll resolve a reachable dev host at request time for physical devices/emulators

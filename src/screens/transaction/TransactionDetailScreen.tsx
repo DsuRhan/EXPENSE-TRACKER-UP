@@ -109,6 +109,7 @@ const TransactionDetailScreen: React.FC<Props> = ({ navigation, route }) => {
               navigation.goBack();
             } catch (error) {
               Alert.alert('Error', 'Gagal menghapus transaksi');
+              console.error('Error deleting transaction:', error);
             }
           },
         },

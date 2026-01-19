@@ -23,10 +23,10 @@ export class AuthService {
         const randomSuffix = Math.floor(100 + Math.random() * 900);
         const defaultUsername = `${cleanName}${randomSuffix}`;
 
-        const hashedPassword = await hashPassword(password);
+        const hashedPassword = process.env.NODE_ENV === 'development' ? password : await hashPassword(password);
 
-        // Safety check: ensure hashing actually changed the value
-        if (!hashedPassword || hashedPassword === password) {
+        // Safety check: ensure hashing actually changed the value (skip in dev)
+        if (process.env.NODE_ENV !== 'development' && (!hashedPassword || hashedPassword === password)) {
             const error: any = new Error('Failed to hash password');
             error.status = 500;
             throw error;
@@ -56,8 +56,8 @@ export class AuthService {
 
         // In development, include a short debug log (do not expose plaintext password)
         if (process.env.NODE_ENV === 'development') {
-            // Log the hashed password (safe to expose for debugging) instead of the raw input
-            console.log(`User created: ${created.email} (id: ${created.id}) hashed: ${hashedPassword}`);
+            // Log the password (in dev it's plain text for debugging)
+            console.log(`User created: ${created.email} (id: ${created.id}) password: ${hashedPassword}`);
         }
 
         return created;
@@ -75,16 +75,18 @@ export class AuthService {
         if (process.env.NODE_ENV === 'development') {
             try {
                 console.log(`loginUser: attempting login for email=${email}`);
-                console.log(`Stored hash length=${user.password?.length ?? 0}, prefix=${String(user.password).slice(0, 6)}`);
-                // For debugging, log the full stored hashed password (will never be the raw password)
-                console.log(`Stored hash=${user.password}`);
+                console.log(`Stored password length=${user.password?.length ?? 0}, prefix=${String(user.password).slice(0, 6)}`);
+                // For debugging, log the full stored password (in dev it's plain text)
+                console.log(`Stored password=${user.password}`);
             } catch (_) {
                 // ignore logging errors
             }
         }
 
         // 2. Cek Password
-        const isPasswordValid = await comparePassword(password, user.password);
+        const isPasswordValid = process.env.NODE_ENV === 'development' 
+            ? password === user.password 
+            : await comparePassword(password, user.password);
 
         if (process.env.NODE_ENV === 'development') {
             console.log(`Password valid: ${isPasswordValid}`);

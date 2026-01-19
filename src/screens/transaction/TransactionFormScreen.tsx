@@ -44,7 +44,7 @@ const TransactionFormScreen: React.FC<Props> = ({ navigation, route }) => {
   const [loading, setLoading] = useState(false);
   const [categories, setCategories] = useState<Category[]>([]);
   const [wallets, setWallets] = useState<Wallet[]>([]);
-  const [dataLoading, setDataLoading] = useState(true);
+  const [_dataLoading, setDataLoading] = useState(true);
   const [formData, setFormData] = useState<TransactionFormData>({
     amount: 0,
     type: 'EXPENSE',

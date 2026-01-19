@@ -22,6 +22,7 @@ import { useNavigation } from '@react-navigation/native';
 import AppContainer from '../../components/layout/AppContainer';
 import { useState, useEffect } from 'react';
 import { useAuth } from '../../context/AuthContext';
+import { LoginRequest } from '../../types/auth';
 
 type LoginScreenNavigationProp = StackNavigationProp<AuthStackParamList, 'Login'>;
 
@@ -111,9 +112,9 @@ export default function LoginScreen({ onLoginSuccess }: Props) {
   };
 
   return (
-      <AppContainer backgroundColor="#ffffff">
+      <AppContainer backgroundColor="#ffffff" edges={['bottom', 'left', 'right']}>
         {/* Keep status bar consistent */}
-        <StatusBar backgroundColor="#007AFF" barStyle="light-content" />
+        <StatusBar backgroundColor="#007AFF" barStyle="light-content" translucent={true} />
 
         <KeyboardAvoidingView
           behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
@@ -268,7 +269,7 @@ export default function LoginScreen({ onLoginSuccess }: Props) {
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: '#fff',
+    backgroundColor: '#007AFF',
   },
   keyboardAvoid: {
     flex: 1,
@@ -277,6 +278,7 @@ const styles = StyleSheet.create({
     flexGrow: 1,
   },
   header: {
+    marginTop: 0,
     backgroundColor: '#007AFF',
     paddingHorizontal: 20,
     paddingTop: 60,
@@ -284,7 +286,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   headerTitle: {
-    color: '#fff',
+    color: '#ffffff',
     fontSize: 24,
     fontWeight: 'bold',
     marginTop: 10,

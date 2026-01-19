@@ -64,6 +64,11 @@ export class TransactionController {
             message: "Operation success",
             data: transaction
         });
+
+        if (process.env.NODE_ENV === 'development') {
+            try {
+                console.log(`[transaction] fetched detail id=${id} userId=${userId}`);
+            } catch (_) {}}
     });
 
     // 3. CREATE
@@ -81,6 +86,11 @@ export class TransactionController {
             message: "Operation success",
             data: newTransaction
         });
+
+        if (process.env.NODE_ENV === 'development') {
+            try {
+                console.log(`[transaction] created id=${(newTransaction as any).id} name=${(newTransaction as any).name} userId=${userId}`);
+            } catch (_) {}}
     });
 
     // 4. UPDATE
@@ -100,6 +110,10 @@ export class TransactionController {
             message: "Operation success",
             data: updatedTransaction
         });
+        if (process.env.NODE_ENV === 'development') {
+            try {
+                console.log(`[transaction] updated id=${(updatedTransaction as any).id} name=${(updatedTransaction as any).name} userId=${userId}`);
+            } catch (_) {}}
     });
 
     // 5. DELETE
@@ -115,5 +129,9 @@ export class TransactionController {
             message: "Operation success",
             data: {} // Data kosong karena delete
         });
+        if (process.env.NODE_ENV === 'development') {
+            try {
+                console.log(`[transaction] deleted id=${id} userId=${userId}`);
+            } catch (_) {}}
     });
 }
