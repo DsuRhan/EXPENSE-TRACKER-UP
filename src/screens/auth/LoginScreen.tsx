@@ -16,7 +16,7 @@ import { Formik } from 'formik';
 import { loginSchema } from '../../utils/validation';
 import { authAPI } from '../../services/api';
 import { StackNavigationProp } from '@react-navigation/stack';
-import { AuthStackParamList } from '../../navigation/AuthNavigation';
+import { AuthStackParamList } from '../../navigation/AuthNavigator';
 import Ionicons from '@react-native-vector-icons/ionicons';
 import { useNavigation } from '@react-navigation/native';
 import AppContainer from '../../components/layout/AppContainer';
@@ -27,6 +27,7 @@ import { LoginRequest } from '../../types/auth';
 type LoginScreenNavigationProp = StackNavigationProp<AuthStackParamList, 'Login'>;
 
 interface Props {
+  navigation: LoginScreenNavigationProp;
   onLoginSuccess?: () => void;
 }
 
