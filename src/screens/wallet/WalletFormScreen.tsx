@@ -15,6 +15,7 @@ import Ionicons from '@react-native-vector-icons/ionicons';
 import { Wallet } from '../../types/wallet';
 import ScreenHeader from '../../components/layout/ScreenHeader';
 import ValidatedInput from '../../components/common/ValidatedInput';
+import { walletAPI } from '../../services/api';
 
 type WalletStackParamList = {
   WalletList: undefined;
@@ -153,17 +154,18 @@ const WalletFormScreen: React.FC<Props> = ({ navigation, route }) => {
     try {
       setLoading(true);
       
-      // TODO: Panggil API untuk simpan wallet
-      const walletData = {
-        name: name.trim(),
-        type,
-        initialBalance: initialBalance ? parseInt(initialBalance) : 0,
-      };
-
-      console.log('Wallet data:', walletData);
-      
-      // Simulasi API call
-      await new Promise(resolve => setTimeout(() => resolve(true), 1000));
+      if (isEdit && wallet) {
+        await walletAPI.update(wallet.id, {
+          name: name.trim(),
+          type,
+        });
+      } else {
+        await walletAPI.create({
+          name: name.trim(),
+          type,
+          initialBalance: initialBalance ? parseInt(initialBalance) : 0,
+        });
+      }
       
       Alert.alert(
         'Success',

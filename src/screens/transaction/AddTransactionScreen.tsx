@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   View,
   Text,
@@ -12,11 +12,15 @@ import {
 import { StackNavigationProp } from '@react-navigation/stack';
 import Ionicons from '@react-native-vector-icons/ionicons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import DateTimePicker from '@react-native-community/datetimepicker';
+import DateTimePicker, { DateTimePickerEvent } from '@react-native-community/datetimepicker';
 import { Category } from '../../types/category';
 import CategoryPicker from '../../components/transaction/CategoryPicker';
 import ScreenHeader from '../../components/layout/ScreenHeader';
 import ValidatedInput from '../../components/common/ValidatedInput';
+import { transactionAPI } from '../../services/transactionApi';
+import { categoryAPI, walletAPI } from '../../services/categoryWalletApi';
+import { Wallet } from '../../types/wallet';
+import { TransactionFormData } from '../../types/transaction';
 
 type TransactionStackParamList = {
   AddTransaction: undefined;
@@ -43,6 +47,7 @@ const AddTransactionScreen: React.FC<Props> = ({ navigation }) => {
   const [amount, setAmount] = useState('');
   const [title, setTitle] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<Category>();
+  const [wallets, setWallets] = useState<Wallet[]>([]);
   const [date, setDate] = useState(new Date());
   const [note, setNote] = useState('');
   const [showDatePicker, setShowDatePicker] = useState(false);
@@ -54,16 +59,23 @@ const AddTransactionScreen: React.FC<Props> = ({ navigation }) => {
     category: false,
   });
 
-  // Data mock kategori (nanti ambil dari API/context)
- const [categories, _setCategories] = useState<Category[]>([
-  { id: 1, name: 'Makanan & Minuman', type: 'EXPENSE', icon: 'restaurant-outline', color: '#dc3545', createdAt: '2024-01-13' },
-  { id: 2, name: 'Transportasi', type: 'EXPENSE', icon: 'car-outline', color: '#fd7e14', createdAt: '2024-01-13' },
-  { id: 3, name: 'Belanja', type: 'EXPENSE', icon: 'cart-outline', color: '#6f42c1', createdAt: '2024-01-13' },
-  { id: 4, name: 'Hiburan', type: 'EXPENSE', icon: 'film-outline', color: '#20c997', createdAt: '2024-01-13' },
-  { id: 5, name: 'Gaji', type: 'INCOME', icon: 'briefcase-outline', color: '#007bff', createdAt: '2024-01-13' },
-  { id: 6, name: 'Bonus', type: 'INCOME', icon: 'gift-outline', color: '#6f42c1', createdAt: '2024-01-13' },
-  { id: 7, name: 'Investasi', type: 'INCOME', icon: 'trending-up-outline', color: '#28a745', createdAt: '2024-01-13' },
-]);
+  const [categories, setCategories] = useState<Category[]>([]);
+
+  useEffect(() => {
+    const loadData = async () => {
+      try {
+        const categoriesRes = await categoryAPI.getAll();
+        const walletsRes = await walletAPI.getAll();
+        setCategories(categoriesRes?.data || categoriesRes || []);
+        setWallets(walletsRes?.data || walletsRes || []);
+      } catch (error) {
+        console.error('Failed to load data for transaction form', error);
+        Alert.alert('Error', 'Gagal memuat kategori dan wallet.');
+      }
+    };
+    loadData();
+  }, []);
+
   const formatCurrency = (value: string) => {
     if (!value) return 'Rp 0';
     const num = parseInt(value.replace(/\D/g, '') || '0');
@@ -154,7 +166,7 @@ const AddTransactionScreen: React.FC<Props> = ({ navigation }) => {
     }
   };
 
-  const handleDateChange = (event: any, selectedDate?: Date) => {
+  const handleDateChange = (event: DateTimePickerEvent, selectedDate?: Date) => {
     setShowDatePicker(false);
     if (selectedDate) {
       setDate(selectedDate);
@@ -192,20 +204,27 @@ const AddTransactionScreen: React.FC<Props> = ({ navigation }) => {
     try {
       setLoading(true);
       
-      // TODO: Panggil API untuk simpan transaksi
-      const transactionData = {
+      if (wallets.length === 0) {
+        Alert.alert('Error', 'Tidak ada wallet yang tersedia. Silakan buat wallet terlebih dahulu.');
+        setLoading(false);
+        return;
+      }
+      // Use first wallet as default since UI doesn't have a picker yet
+      const defaultWalletId = wallets[0].id;
+
+      const transactionData: TransactionFormData = {
         type: transactionType,
         amount: parseInt(amount),
-        title,
+        name: title,
         categoryId: selectedCategory!.id,
-        date: date.toISOString().split('T')[0],
-        note: note.trim() || undefined,
+        walletId: defaultWalletId,
+        transactionDate: date.toISOString().split('T')[0],
+        note: note.trim(),
       };
 
       console.log('Transaction data:', transactionData);
       
-      // Simulasi API call
-      await new Promise(resolve => setTimeout(() => resolve(true), 1500));
+      await transactionAPI.create(transactionData);
       
       Alert.alert('Success', 'Transaksi berhasil ditambahkan', [
         {
@@ -216,13 +235,9 @@ const AddTransactionScreen: React.FC<Props> = ({ navigation }) => {
             setTitle('');
             setSelectedCategory(undefined);
             setNote('');
+            setDate(new Date());
             setErrors({});
-            setTouched({
-              amount: false,
-              title: false,
-              category: false,
-            });
-            // Navigate back
+            setTouched({ amount: false, title: false, category: false });
             navigation.goBack();
           },
         },

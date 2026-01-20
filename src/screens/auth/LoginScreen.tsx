@@ -14,7 +14,6 @@ import {
 } from 'react-native';
 import { Formik } from 'formik';
 import { loginSchema } from '../../utils/validation';
-import { authAPI } from '../../services/api';
 import { StackNavigationProp } from '@react-navigation/stack';
 import { AuthStackParamList } from '../../navigation/AuthNavigator';
 import Ionicons from '@react-native-vector-icons/ionicons';
@@ -48,16 +47,17 @@ export default function LoginScreen({ onLoginSuccess }: Props) {
       // Validate with Yup
       await loginSchema.validate(values, { abortEarly: false });
 
-      // Call API
-      const data = await authAPI.login(values);
+      // Use the login method from auth context, which handles the API call,
+      // token storage, and global state update.
+      const result = await auth.login(values);
 
-      // Save token
-      await auth.signIn(data.data.accessToken);
-
-      console.log('Login success!');
-
-      if (onLoginSuccess) {
-        onLoginSuccess();
+      if (result.success) {
+        console.log('Login success!');
+        // The Root component in App.tsx will handle navigation automatically
+        // because it's observing the authentication state.
+        if (onLoginSuccess) onLoginSuccess();
+      } else {
+        throw new Error(result.error || 'Login gagal');
       }
 
     } catch (error: any) {
@@ -76,7 +76,7 @@ export default function LoginScreen({ onLoginSuccess }: Props) {
       // Handle API errors
       Alert.alert(
         'Login Gagal',
-        error?.message || 'Terjadi kesalahan. Coba lagi.',
+        error?.message || 'Email atau password salah.',
         [{ text: 'OK' }]
       );
 
@@ -396,4 +396,3 @@ const styles = StyleSheet.create({
     fontWeight: '600',
   },
 });
-
