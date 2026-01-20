@@ -1,4 +1,8 @@
+<<<<<<< HEAD
 import React from 'react';
+=======
+import React, { useState, useEffect } from 'react'; // ← TAMBAH useEffect
+>>>>>>> main
 import {
   View,
   Text,
@@ -15,6 +19,7 @@ import {
 import { Formik } from 'formik';
 import { loginSchema } from '../../utils/validation';
 import { StackNavigationProp } from '@react-navigation/stack';
+import { RouteProp } from '@react-navigation/native'; // ← IMPORT INI
 import { AuthStackParamList } from '../../navigation/AuthNavigator';
 import Ionicons from '@react-native-vector-icons/ionicons';
 import { useNavigation } from '@react-navigation/native';
@@ -24,18 +29,36 @@ import { useAuth } from '../../context/AuthContext';
 import { LoginRequest } from '../../types/auth';
 
 type LoginScreenNavigationProp = StackNavigationProp<AuthStackParamList, 'Login'>;
+type LoginScreenRouteProp = RouteProp<AuthStackParamList, 'Login'>; // ← TAMBAH INI
 
 interface Props {
   navigation: LoginScreenNavigationProp;
+  route: LoginScreenRouteProp; // ← TAMBAH INI
   onLoginSuccess?: () => void;
 }
 
-export default function LoginScreen({ onLoginSuccess }: Props) {
+const LoginScreen: React.FC<Props> = ({ navigation, route, onLoginSuccess }) => {
   const [loading, setLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [formErrors, setFormErrors] = useState<Record<string, string>>({});
-  const navigation = useNavigation<LoginScreenNavigationProp>();
-  const auth = useAuth();
+  const [successMessage, setSuccessMessage] = useState<string | null>(null);
+
+  // Handle success message dari OTP verification atau route params
+  useEffect(() => {
+    if (route.params?.message) {
+      setSuccessMessage(route.params.message);
+      // Clear params setelah ditampilkan
+      navigation.setParams({ message: undefined });
+    }
+  }, [route.params?.message, navigation]);
+
+  // Tampilkan success message jika ada
+  useEffect(() => {
+    if (successMessage) {
+      Alert.alert('Success', successMessage);
+      setSuccessMessage(null);
+    }
+  }, [successMessage]);
 
   const handleLogin = async (values: LoginRequest) => {
     try {
@@ -76,7 +99,7 @@ export default function LoginScreen({ onLoginSuccess }: Props) {
       // Handle API errors
       Alert.alert(
         'Login Gagal',
-        error?.message || 'Email atau password salah.',
+        error?.message || 'Email atau password salah. Coba lagi.',
         [{ text: 'OK' }]
       );
 
@@ -112,11 +135,7 @@ export default function LoginScreen({ onLoginSuccess }: Props) {
     }
   };
 
-  return (
-      <AppContainer backgroundColor="#ffffff" edges={['bottom', 'left', 'right']}>
-        {/* Keep status bar consistent */}
         <StatusBar backgroundColor="#007AFF" barStyle="light-content" translucent={true} />
-
         <KeyboardAvoidingView
           behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
           style={styles.keyboardAvoid}
@@ -267,6 +286,7 @@ export default function LoginScreen({ onLoginSuccess }: Props) {
   );
 }
 
+// Styles tetap sama seperti sebelumnya
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
@@ -394,5 +414,25 @@ const styles = StyleSheet.create({
     color: '#007AFF',
     fontSize: 14,
     fontWeight: '600',
+  },
+  demoContainer: {
+    backgroundColor: '#f8f9fa',
+    borderRadius: 8,
+    padding: 16,
+    marginTop: 30,
+    borderWidth: 1,
+    borderColor: '#eaeaea',
+  },
+  demoTitle: {
+    fontSize: 14,
+    fontWeight: '600',
+    color: '#495057',
+    marginBottom: 8,
+  },
+  demoText: {
+    fontSize: 12,
+    color: '#6c757d',
+    marginBottom: 4,
+    lineHeight: 16,
   },
 });
