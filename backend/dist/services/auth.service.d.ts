@@ -1,4 +1,6 @@
 export declare class AuthService {
+    private activityLogService;
+    constructor();
     registerUser(data: any): Promise<{
         id: string;
         full_name: string;
@@ -13,7 +15,7 @@ export declare class AuthService {
             id: string;
             email: string;
             fullName: string;
-            role: import("../generated").$Enums.UserRole;
+            role: import("../generated/index.js").$Enums.UserRole;
         };
     }>;
 }

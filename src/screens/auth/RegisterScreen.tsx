@@ -53,7 +53,7 @@ const RegisterScreen: React.FC<Props> = ({ navigation }) => {
       Alert.alert(
         'Success',
         'Registrasi berhasil! Silakan login.',
-        [{ text: 'OK', onPress: () => navigation.navigate('Login') }]
+        [{ text: 'OK', onPress: () => navigation.navigate('Login', {}) }]
       );
 
     } catch (error: any) {
@@ -251,7 +251,7 @@ const RegisterScreen: React.FC<Props> = ({ navigation }) => {
                   {/* REGISTER BUTTON - FIXED! */}
                   <TouchableOpacity
                     style={[styles.button, loading && styles.buttonDisabled]}
-                    onPress={handleSubmit} // ← INI YANG DIPERBAIKI!
+                    onPress={() => handleSubmit()} // ← INI YANG DIPERBAIKI!
                     disabled={loading}
                   >
                     {loading ? (

@@ -64,7 +64,7 @@ const TransactionItem: React.FC<TransactionItemProps> = ({ transaction, onPress 
       
       <View style={styles.details}>
         <Text style={styles.description} numberOfLines={1}>
-          {transaction.description}
+          {transaction.name}
         </Text>
         <View style={styles.metaInfo}>
           <Text style={[styles.category, { color: getCategoryColor(transaction.category) }]}>

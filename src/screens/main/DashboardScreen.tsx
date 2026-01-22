@@ -6,8 +6,8 @@ import {
   ScrollView,
   TouchableOpacity,
   ActivityIndicator,
+  Alert,
 } from 'react-native';
-import { Dimensions } from 'react-native';
 import Ionicons from '@react-native-vector-icons/ionicons';
 import { StackNavigationProp } from '@react-navigation/stack';
 import { useNavigation } from '@react-navigation/native';
@@ -15,6 +15,7 @@ import { BottomTabNavigationProp } from '@react-navigation/bottom-tabs';
 import { Transaction } from '../../types/transaction';
 import TransactionItem from '../../components/transaction/TransactionItem';
 import SimpleBarChart from '../../components/charts/SimpleBarChart';
+import { dashboardAPI, DashboardData } from '../../services/dashboardApi';
 
 // Types untuk tab navigation
 type TabParamList = {
@@ -31,7 +32,7 @@ type TabNavigationProp = BottomTabNavigationProp<TabParamList>;
 export type DashboardStackParamList = {
   Dashboard: undefined;
   TransactionList: undefined;
-  TransactionDetail: { transactionId: number };
+  TransactionDetail: { transactionId: string };
 };
 
 type DashboardScreenNavigationProp = StackNavigationProp<
@@ -45,11 +46,12 @@ interface Props {
 
 const DashboardScreen: React.FC<Props> = ({ navigation }) => {
   const [loading, setLoading] = useState(true);
-  const [userName, setUserName] = useState('Ucup');
-  const [totalBalance, setTotalBalance] = useState(18000000);
-  const [totalIncome, setTotalIncome] = useState(3500000);
-  const [totalExpense, setTotalExpense] = useState(2100000);
+  const [userName, _setUserName] = useState('User');
+  const [totalBalance, setTotalBalance] = useState(0);
+  const [totalIncome, setTotalIncome] = useState(0);
+  const [totalExpense, setTotalExpense] = useState(0);
   const [recentTransactions, setRecentTransactions] = useState<Transaction[]>([]);
+  const [chartData, setChartData] = useState<any[]>([]);
 
   // Tab navigation untuk switch tab
   const tabNavigation = useNavigation<TabNavigationProp>();
@@ -59,61 +61,29 @@ const DashboardScreen: React.FC<Props> = ({ navigation }) => {
   }, []);
 
   const loadDashboardData = async () => {
-    await new Promise<void>(resolve => setTimeout(resolve, 1000));
-    
-    const mockTransactions: Transaction[] = [
-      {
-        id: 1,
-        amount: 8000000,
-        type: 'INCOME',
-        description: 'Gaji Bulanan',
-        category: 'Pendapatan',
-        categoryId: 1,
-        walletId: 2,
-        walletName: 'Bank BCA',
-        transactionDate: '2026-01-05',
-        createdAt: '2026-01-05T08:00:00',
-      },
-      {
-        id: 2,
-        amount: 1200000,
-        type: 'EXPENSE',
-        description: 'Belanja Bulanan',
-        category: 'Belanja',
-        categoryId: 2,
-        walletId: 1,
-        walletName: 'Kas',
-        transactionDate: '2026-01-04',
-        createdAt: '2026-01-04T14:30:00',
-      },
-      {
-        id: 3,
-        amount: 450000,
-        type: 'EXPENSE',
-        description: 'Tagihan Listrik',
-        category: 'Tagihan',
-        categoryId: 3,
-        walletId: 2,
-        walletName: 'Bank BCA',
-        transactionDate: '2026-01-03',
-        createdAt: '2026-01-03T10:15:00',
-      },
-      {
-        id: 4,
-        amount: 250000,
-        type: 'EXPENSE',
-        description: 'Transportasi',
-        category: 'Transport',
-        categoryId: 4,
-        walletId: 1,
-        walletName: 'Kas',
-        transactionDate: '2026-01-02',
-        createdAt: '2026-01-02T18:45:00',
-      },
-    ];
-    
-    setRecentTransactions(mockTransactions);
-    setLoading(false);
+    try {
+      setLoading(true);
+      const response = await dashboardAPI.getStats();
+      const data: DashboardData = response.data;
+
+      setTotalBalance(data.summary.total_balance);
+      setTotalIncome(data.summary.income);
+      setTotalExpense(data.summary.expense);
+      setRecentTransactions(data.recent_transactions);
+
+      // Transform chart data for SimpleBarChart
+      const transformedChartData = data.chart.map(item => ({
+        label: new Date(item.date).toLocaleDateString('id-ID', { month: 'short', day: 'numeric' }),
+        value: item.expense, // Using expense for the chart, adjust as needed
+        color: '#007bff'
+      }));
+      setChartData(transformedChartData);
+    } catch (error) {
+      console.error('Error loading dashboard data:', error);
+      Alert.alert('Error', 'Failed to load dashboard data');
+    } finally {
+      setLoading(false);
+    }
   };
 
   const formatCurrency = (amount: number) => {
@@ -130,37 +100,38 @@ const DashboardScreen: React.FC<Props> = ({ navigation }) => {
   };
 
   const handleTransactionPress = (transaction: Transaction) => {
-    navigation.navigate('TransactionDetail', { 
-      transactionId: transaction.id 
+    navigation.navigate('TransactionDetail', {
+      transactionId: transaction.id
     });
   };
 
-  // Chart data
-  const chartData = [
-     { label: 'Jan', value: 3000000, color: '#007bff' },
-     { label: 'Feb', value: 4500000, color: '#28a745' },
-     { label: 'Mar', value: 2800000, color: '#ffc107' },
-     { label: 'Apr', value: 5200000, color: '#dc3545' },
-     { label: 'Mei', value: 4100000, color: '#6f42c1' },
-     { label: 'Jun', value: 3900000, color: '#17a2b8' },
-  ];
+  // Remove hardcoded chartData, use the one from state
+  // const chartData = [
+  //    { label: 'Jan', value: 3000000, color: '#007bff' },
+  //    { label: 'Feb', value: 4500000, color: '#28a745' },
+  //    { label: 'Mar', value: 2800000, color: '#ffc107' },
+  //    { label: 'Apr', value: 5200000, color: '#dc3545' },
+  //    { label: 'Mei', value: 4100000, color: '#6f42c1' },
+  //    { label: 'Jun', value: 3900000, color: '#17a2b8' },
+  // ];
 
-  const chartConfig = {
-    backgroundColor: '#ffffff',
-    backgroundGradientFrom: '#ffffff',
-    backgroundGradientTo: '#ffffff',
-    decimalPlaces: 0,
-    color: (opacity = 1) => `rgba(0, 123, 255, ${opacity})`,
-    labelColor: (opacity = 1) => `rgba(0, 0, 0, ${opacity})`,
-    style: {
-      borderRadius: 16,
-    },
-    propsForDots: {
-      r: '4',
-      strokeWidth: '2',
-      stroke: '#007bff',
-    },
-  };
+  // Remove unused chartConfig
+  // const chartConfig = {
+  //   backgroundColor: '#ffffff',
+  //   backgroundGradientFrom: '#ffffff',
+  //   backgroundGradientTo: '#ffffff',
+  //   decimalPlaces: 0,
+  //   color: (opacity = 1) => `rgba(0, 123, 255, ${opacity})`,
+  //   labelColor: (opacity = 1) => `rgba(0, 0, 0, ${opacity})`,
+  //   style: {
+  //     borderRadius: 16,
+  //   },
+  //   propsForDots: {
+  //     r: '4',
+  //     strokeWidth: '2',
+  //     stroke: '#007bff',
+  //   },
+  // };
 
   if (loading) {
     return (

@@ -1,9 +1,14 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { AuthService } from '../auth/auth.service';
+import { LoginRequest } from '../types/auth';
 
 type AuthContextType = {
   userToken: string | null;
   loading: boolean;
+  auth: {
+    login: (values: LoginRequest) => Promise<{ success: boolean; error?: string }>;
+  };
   signIn: (token: string) => Promise<void>;
   signOut: () => Promise<void>;
 };
@@ -49,8 +54,18 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   };
 
+  const login = async (values: LoginRequest) => {
+    try {
+      const result = await AuthService.login(values);
+      await signIn(result.tokens.accessToken);
+      return { success: true };
+    } catch (error: any) {
+      return { success: false, error: error.message };
+    }
+  };
+
   return (
-    <AuthContext.Provider value={{ userToken, loading, signIn, signOut }}>
+    <AuthContext.Provider value={{ userToken, loading, auth: { login }, signIn, signOut }}>
       {children}
     </AuthContext.Provider>
   );

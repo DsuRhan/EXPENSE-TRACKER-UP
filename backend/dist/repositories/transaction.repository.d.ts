@@ -1,4 +1,4 @@
-import { PrismaClient, Prisma, TransactionType } from "../generated";
+import { PrismaClient, Prisma, TransactionType } from "../generated/index.js";
 export interface TransactionFindAllOptions {
     startDate: Date;
     endDate: Date;
@@ -15,7 +15,7 @@ export declare class TransactionRepository {
         id: string;
         user_id: string;
         created_at: Date;
-        type: import("../generated").$Enums.TransactionType;
+        type: import("../generated/index.js").$Enums.TransactionType;
         deleted_at: Date | null;
         category_id: number;
         wallet_id: string;
@@ -33,7 +33,7 @@ export declare class TransactionRepository {
             category: {
                 name: string;
                 id: number;
-                type: import("../generated").$Enums.TransactionType;
+                type: import("../generated/index.js").$Enums.TransactionType;
                 icon: string | null;
             };
             attachments: {
@@ -48,7 +48,7 @@ export declare class TransactionRepository {
             id: string;
             user_id: string;
             created_at: Date;
-            type: import("../generated").$Enums.TransactionType;
+            type: import("../generated/index.js").$Enums.TransactionType;
             deleted_at: Date | null;
             category_id: number;
             wallet_id: string;
@@ -74,7 +74,7 @@ export declare class TransactionRepository {
             id: number;
             user_id: string | null;
             created_at: Date;
-            type: import("../generated").$Enums.TransactionType;
+            type: import("../generated/index.js").$Enums.TransactionType;
             deleted_at: Date | null;
             icon: string | null;
         };
@@ -83,7 +83,7 @@ export declare class TransactionRepository {
         id: string;
         user_id: string;
         created_at: Date;
-        type: import("../generated").$Enums.TransactionType;
+        type: import("../generated/index.js").$Enums.TransactionType;
         deleted_at: Date | null;
         category_id: number;
         wallet_id: string;
@@ -97,7 +97,7 @@ export declare class TransactionRepository {
         id: string;
         user_id: string;
         created_at: Date;
-        type: import("../generated").$Enums.TransactionType;
+        type: import("../generated/index.js").$Enums.TransactionType;
         deleted_at: Date | null;
         category_id: number;
         wallet_id: string;
@@ -111,7 +111,7 @@ export declare class TransactionRepository {
         id: string;
         user_id: string;
         created_at: Date;
-        type: import("../generated").$Enums.TransactionType;
+        type: import("../generated/index.js").$Enums.TransactionType;
         deleted_at: Date | null;
         category_id: number;
         wallet_id: string;
@@ -126,7 +126,7 @@ export declare class TransactionRepository {
         };
     })[]>;
     getDailyTransactions(useId: string, startDate: Date, endDate: Date): Promise<{
-        type: import("../generated").$Enums.TransactionType;
+        type: import("../generated/index.js").$Enums.TransactionType;
         amount: Prisma.Decimal;
         transaction_date: Date;
     }[]>;

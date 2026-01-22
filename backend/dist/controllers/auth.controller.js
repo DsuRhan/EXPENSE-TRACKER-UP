@@ -12,6 +12,13 @@ export class AuthController {
             console.log("[auth] register called from", req.ip || req.hostname, "email:", email, "password: [REDACTED]");
         }
         const newUser = await this.authService.registerUser(req.body);
+        // --- LOG END ---
+        if (process.env.NODE_ENV === "development") {
+            try {
+                console.log(`[auth] registered id=${newUser.id} email=${newUser.email}`);
+            }
+            catch (_) { }
+        }
         res.status(201).json({
             success: true,
             message: "Operation success",
@@ -26,20 +33,35 @@ export class AuthController {
         }
         // Kita pakai versi HEAD (loginResult & Operation success)
         const loginResult = await this.authService.loginUser(req.body);
+        // --- LOG END ---
+        if (process.env.NODE_ENV === "development") {
+            try {
+                // Asumsi loginResult punya properti user atau token
+                const userId = loginResult.user?.id || "unknown";
+                console.log(`[auth] login success for userId=${userId}`);
+            }
+            catch (_) { }
+        }
         res.status(200).json({
             success: true,
             message: "Operation success",
             data: loginResult
         });
     });
-    // --- AMBIL INI DARI BRANCH fitur-wallet ---
-    // ... import dan constructor sama ...
-    // register & login TETAP SAMA (karena pakai req.body)
     me = asyncHandler(async (req, res) => {
-        // Meskipun AuthMiddleware menjamin, Syntax A tetap good practice
+        // --- LOG START ---
+        // Syntax A protection logic
         const user = req.user;
         if (!user)
             throw new Error("Unauthorized");
+        if (process.env.NODE_ENV === "development") {
+            console.log("[auth] me called from", req.ip || req.hostname, "userId:", user.id);
+        }
+        // Tidak ada service call khusus karena data sudah ada di req.user (dari middleware)
+        // --- LOG END ---
+        if (process.env.NODE_ENV === "development") {
+            console.log(`[auth] me returned for userId=${user.id}`);
+        }
         res.status(200).json({
             success: true,
             message: "Operation success",

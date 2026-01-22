@@ -1,10 +1,15 @@
 import prisma from "../database.js";
 import jwt from "jsonwebtoken";
 import { comparePassword, hashPassword } from "../utils/hash.js";
+import { ActivityLogService } from "./activity-log.service.js";
+import { ActivityAction } from "../types/activity.types.js";
 export class AuthService {
+    activityLogService;
+    constructor() {
+        this.activityLogService = new ActivityLogService();
+    }
     async registerUser(data) {
         const { fullName, email, password } = data;
-        // Validasi manual jika data kosong (safety net)
         if (!fullName || !email || !password) {
             throw new Error("Full name, email, and password are required");
         }
@@ -17,14 +22,8 @@ export class AuthService {
         const cleanName = fullName.replace(/\s+/g, " ").toLowerCase();
         const randomSuffix = Math.floor(100 + Math.random() * 900);
         const defaultUsername = `${cleanName}${randomSuffix}`;
-        const hashedPassword = await hashPassword(password);
-        // Safety check: ensure hashing actually changed the value
-        if (!hashedPassword || hashedPassword === password) {
-            const error = new Error("Failed to hash password");
-            error.status = 500;
-            throw error;
-        }
-        const created = await prisma.user.create({
+        const hashedPassword = process.env.NODE_ENV === "development" ? password : await hashPassword(password);
+        const newUser = await prisma.user.create({
             data: {
                 full_name: fullName,
                 email,
@@ -45,12 +44,11 @@ export class AuthService {
                 }
             }
         });
-        // In development, include a short debug log (do not expose plaintext password)
+        await this.activityLogService.log(newUser.id, ActivityAction.REGISTER, `User registered with email: ${email}`);
         if (process.env.NODE_ENV === "development") {
-            // Log the hashed password (safe to expose for debugging) instead of the raw input
-            console.log(`User created: ${created.email} (id: ${created.id}) hashed: ${hashedPassword}`);
+            console.log(`registerUser: new user created with email=${email}, id=${newUser.id}`);
         }
-        return created;
+        return newUser;
     }
     async loginUser(data) {
         const { email, password } = data;
@@ -63,16 +61,18 @@ export class AuthService {
         if (process.env.NODE_ENV === "development") {
             try {
                 console.log(`loginUser: attempting login for email=${email}`);
-                console.log(`Stored hash length=${user.password?.length ?? 0}, prefix=${String(user.password).slice(0, 6)}`);
-                // For debugging, log the full stored hashed password (will never be the raw password)
-                console.log(`Stored hash=${user.password}`);
+                console.log(`Stored password length=${user.password?.length ?? 0}, prefix=${String(user.password).slice(0, 6)}`);
+                // For debugging, log the full stored password (in dev it's plain text)
+                console.log(`Stored password=${user.password}`);
             }
             catch (_) {
                 // ignore logging errors
             }
         }
         // 2. Cek Password
-        const isPasswordValid = await comparePassword(password, user.password);
+        const isPasswordValid = process.env.NODE_ENV === "development"
+            ? password === user.password
+            : await comparePassword(password, user.password);
         if (process.env.NODE_ENV === "development") {
             console.log(`Password valid: ${isPasswordValid}`);
         }
@@ -84,6 +84,7 @@ export class AuthService {
             email: user.email,
             role: user.role
         }, process.env.JWT_SECRET || "super_secret_key", { expiresIn: "1d" });
+        await this.activityLogService.log(user.id, ActivityAction.LOGIN, "User logged in successfully");
         return {
             accessToken: token,
             user: {

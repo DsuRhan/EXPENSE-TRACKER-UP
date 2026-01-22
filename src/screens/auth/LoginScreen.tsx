@@ -1,8 +1,4 @@
-<<<<<<< HEAD
-import React from 'react';
-=======
-import React, { useState, useEffect } from 'react'; // ← TAMBAH useEffect
->>>>>>> main
+import React, { useState, useEffect } from 'react';
 import {
   View,
   Text,
@@ -22,9 +18,7 @@ import { StackNavigationProp } from '@react-navigation/stack';
 import { RouteProp } from '@react-navigation/native'; // ← IMPORT INI
 import { AuthStackParamList } from '../../navigation/AuthNavigator';
 import Ionicons from '@react-native-vector-icons/ionicons';
-import { useNavigation } from '@react-navigation/native';
 import AppContainer from '../../components/layout/AppContainer';
-import { useState, useEffect } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import { LoginRequest } from '../../types/auth';
 
@@ -42,6 +36,7 @@ const LoginScreen: React.FC<Props> = ({ navigation, route, onLoginSuccess }) => 
   const [showPassword, setShowPassword] = useState(false);
   const [formErrors, setFormErrors] = useState<Record<string, string>>({});
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
+  const { auth } = useAuth();
 
   // Handle success message dari OTP verification atau route params
   useEffect(() => {
@@ -108,22 +103,6 @@ const LoginScreen: React.FC<Props> = ({ navigation, route, onLoginSuccess }) => 
     }
   };
 
-  const [_devBase, setDevBase] = useState<string>('');
-
-  useEffect(() => {
-    let mounted = true;
-    // Load current override if any
-    (async () => {
-      try {
-        const v = await (await import('@react-native-async-storage/async-storage')).default.getItem('DEV_API_BASE');
-        if (mounted && v) setDevBase(v);
-      } catch (_) {
-        // ignore
-      }
-    })();
-    return () => { mounted = false; };
-  }, []);
-
   // Clear error when user starts typing
   const clearError = (field: string) => {
     if (formErrors[field]) {
@@ -135,7 +114,9 @@ const LoginScreen: React.FC<Props> = ({ navigation, route, onLoginSuccess }) => 
     }
   };
 
-        <StatusBar backgroundColor="#007AFF" barStyle="light-content" translucent={true} />
+  return (
+    <AppContainer>
+      <StatusBar backgroundColor="#007AFF" barStyle="light-content" translucent={true} />
         <KeyboardAvoidingView
           behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
           style={styles.keyboardAvoid}
@@ -436,3 +417,5 @@ const styles = StyleSheet.create({
     lineHeight: 16,
   },
 });
+
+export default LoginScreen;

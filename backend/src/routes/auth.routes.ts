@@ -127,7 +127,7 @@ if (process.env.NODE_ENV === 'development') {
     return res.status(200).json({ found: true, id: user.id, email: user.email, created_at: user.created_at, Password: user.password, hashLength: String(user.password).length });
   });
 
-  router.get('/dev/users', async (req, res) => {
+  router.get('/dev/users', async (_req, res) => {
     try {
       const users = await prisma.user.findMany({
         select: {

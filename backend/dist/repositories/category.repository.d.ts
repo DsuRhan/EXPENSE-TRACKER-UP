@@ -1,4 +1,4 @@
-import { PrismaClient, TransactionType } from '../generated';
+import { PrismaClient, TransactionType } from "../generated/index.js";
 export declare class CategoryRepository {
     private prisma;
     constructor(prisma: PrismaClient);
@@ -7,7 +7,7 @@ export declare class CategoryRepository {
         id: number;
         user_id: string | null;
         created_at: Date;
-        type: import("../generated").$Enums.TransactionType;
+        type: import("../generated/index.js").$Enums.TransactionType;
         deleted_at: Date | null;
         icon: string | null;
     }[]>;
@@ -21,7 +21,7 @@ export declare class CategoryRepository {
         id: number;
         user_id: string | null;
         created_at: Date;
-        type: import("../generated").$Enums.TransactionType;
+        type: import("../generated/index.js").$Enums.TransactionType;
         deleted_at: Date | null;
         icon: string | null;
     }>;

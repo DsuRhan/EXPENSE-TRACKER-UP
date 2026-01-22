@@ -1,4 +1,4 @@
-import { PrismaClient } from '../generated';
+import { PrismaClient } from "../generated/index.js";
 export declare class WalletRepository {
     private prisma;
     constructor(prisma: PrismaClient);

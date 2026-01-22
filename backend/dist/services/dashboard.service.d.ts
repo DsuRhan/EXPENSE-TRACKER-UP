@@ -13,7 +13,7 @@ export declare class DashboardService {
             expense: number;
             date: string;
         }[];
-        recent_transactionas: ({
+        recent_transactions: ({
             wallet: {
                 name: string;
                 id: string;
@@ -21,7 +21,7 @@ export declare class DashboardService {
             category: {
                 name: string;
                 id: number;
-                type: import("../generated").$Enums.TransactionType;
+                type: import("../generated/index.js").$Enums.TransactionType;
                 icon: string | null;
             };
             attachments: {
@@ -36,7 +36,7 @@ export declare class DashboardService {
             id: string;
             user_id: string;
             created_at: Date;
-            type: import("../generated").$Enums.TransactionType;
+            type: import("../generated/index.js").$Enums.TransactionType;
             deleted_at: Date | null;
             category_id: number;
             wallet_id: string;

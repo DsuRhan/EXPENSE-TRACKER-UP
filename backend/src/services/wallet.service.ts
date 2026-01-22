@@ -11,9 +11,14 @@ export class WalletService {
         return await this.walletRepo.findAll(userId);
     }
 
-    async createWallet(userId: string, data: { name: string; type: string; balance: number }) {
+    async createWallet(userId: string, data: { name: string; type: string; initialBalance?: number; balance?: number }) {
+       // Handle both initialBalance (from frontend) and balance (direct) fields
+       const balance = data.initialBalance !== undefined ? data.initialBalance : (data.balance || 0);
+
        return await this.walletRepo.create({
-        ...data,
+        name: data.name,
+        type: data.type,
+        balance: balance,
         user_id: userId
        });
     }

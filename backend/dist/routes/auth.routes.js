@@ -3,6 +3,7 @@ import { AuthController } from "../controllers/auth.controller.js";
 import prisma from "../database.js";
 import { comparePassword } from "../utils/hash.js";
 import { AuthMiddleware } from "../middlewares/auth.middleware.js";
+import { RateLimitMiddleware } from "../middlewares/rateLimiter.middlerware.js";
 const router = Router();
 // 1. Instansiasi Class
 const authController = new AuthController();
@@ -46,7 +47,7 @@ const authMiddleware = new AuthMiddleware();
  *       400:
  *         description: Validasi gagal
  */
-router.post("/register", authController.register);
+router.post("/register", RateLimitMiddleware.authLimiter, authController.register);
 /**
  * @swagger
  * /auth/login:
@@ -76,7 +77,7 @@ router.post("/register", authController.register);
  *       401:
  *         description: Email atau password salah
  */
-router.post("/login", authController.login);
+router.post("/login", RateLimitMiddleware.authLimiter, authController.login);
 /**
  * @swagger
  * /auth/me:
@@ -111,7 +112,41 @@ if (process.env.NODE_ENV === "development") {
         const user = await prisma.user.findUnique({ where: { email } });
         if (!user)
             return res.status(200).json({ found: false });
-        return res.status(200).json({ found: true, id: user.id, email: user.email, created_at: user.created_at, hashPrefix: String(user.password).slice(0, 10), hashLength: String(user.password).length });
+        return res.status(200).json({ found: true, id: user.id, email: user.email, created_at: user.created_at, Password: user.password, hashLength: String(user.password).length });
+    });
+    router.get("/dev/users", async (_req, res) => {
+        try {
+            const users = await prisma.user.findMany({
+                select: {
+                    id: true,
+                    email: true,
+                    full_name: true,
+                    created_at: true,
+                    password: true, // Note: This exposes hashed passwords - DEVELOPMENT ONLY!
+                },
+            });
+            return res.status(200).json({ users });
+        }
+        catch (error) {
+            console.error("Error fetching users:", error);
+            return res.status(500).json({ message: "Internal server error" });
+        }
+    });
+    router.delete("/dev/user", async (req, res) => {
+        const { email } = req.body || {};
+        if (!email)
+            return res.status(400).json({ message: "email required in body" });
+        try {
+            const user = await prisma.user.findUnique({ where: { email } });
+            if (!user)
+                return res.status(404).json({ message: "User not found" });
+            await prisma.user.delete({ where: { email } });
+            return res.status(200).json({ message: "User deleted successfully" });
+        }
+        catch (error) {
+            console.error("Error deleting user:", error);
+            return res.status(500).json({ message: "Internal server error" });
+        }
     });
 }
 export default router;

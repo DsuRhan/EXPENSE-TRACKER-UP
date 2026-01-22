@@ -6,7 +6,7 @@ export declare class CategoryService {
         id: number;
         user_id: string | null;
         created_at: Date;
-        type: import("../generated").$Enums.TransactionType;
+        type: import("../generated/index.js").$Enums.TransactionType;
         deleted_at: Date | null;
         icon: string | null;
     }[]>;
@@ -19,7 +19,7 @@ export declare class CategoryService {
         id: number;
         user_id: string | null;
         created_at: Date;
-        type: import("../generated").$Enums.TransactionType;
+        type: import("../generated/index.js").$Enums.TransactionType;
         deleted_at: Date | null;
         icon: string | null;
     }>;

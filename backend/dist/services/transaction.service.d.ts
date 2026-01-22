@@ -8,7 +8,7 @@ export declare class TransactionService {
         id: string;
         user_id: string;
         created_at: Date;
-        type: import("../generated").$Enums.TransactionType;
+        type: import("../generated/index.js").$Enums.TransactionType;
         deleted_at: Date | null;
         category_id: number;
         wallet_id: string;
@@ -26,7 +26,7 @@ export declare class TransactionService {
             category: {
                 name: string;
                 id: number;
-                type: import("../generated").$Enums.TransactionType;
+                type: import("../generated/index.js").$Enums.TransactionType;
                 icon: string | null;
             };
             attachments: {
@@ -41,7 +41,7 @@ export declare class TransactionService {
             id: string;
             user_id: string;
             created_at: Date;
-            type: import("../generated").$Enums.TransactionType;
+            type: import("../generated/index.js").$Enums.TransactionType;
             deleted_at: Date | null;
             category_id: number;
             wallet_id: string;
@@ -72,7 +72,7 @@ export declare class TransactionService {
             id: number;
             user_id: string | null;
             created_at: Date;
-            type: import("../generated").$Enums.TransactionType;
+            type: import("../generated/index.js").$Enums.TransactionType;
             deleted_at: Date | null;
             icon: string | null;
         };
@@ -81,7 +81,7 @@ export declare class TransactionService {
         id: string;
         user_id: string;
         created_at: Date;
-        type: import("../generated").$Enums.TransactionType;
+        type: import("../generated/index.js").$Enums.TransactionType;
         deleted_at: Date | null;
         category_id: number;
         wallet_id: string;
@@ -95,7 +95,7 @@ export declare class TransactionService {
         id: string;
         user_id: string;
         created_at: Date;
-        type: import("../generated").$Enums.TransactionType;
+        type: import("../generated/index.js").$Enums.TransactionType;
         deleted_at: Date | null;
         category_id: number;
         wallet_id: string;

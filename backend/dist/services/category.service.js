@@ -1,6 +1,6 @@
 import { CategoryRepository } from "../repositories/category.repository.js";
 import prisma from "../database.js"; // Import koneksi database singleton
-import { TransactionType } from "../generated";
+import { TransactionType } from "../generated/index.js";
 export class CategoryService {
     categoryRepo;
     constructor() {
