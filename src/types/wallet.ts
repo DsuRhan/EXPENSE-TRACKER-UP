@@ -3,7 +3,8 @@ export interface Wallet {
   name: string;
   balance: number;
   type: 'CASH' | 'BANK' | 'E-WALLET' | 'SAVINGS';
-  color?: string;
+  color: string;
+  icon: string;
   createdAt: string;
   updatedAt?: string;
 } 

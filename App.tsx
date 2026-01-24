@@ -5,6 +5,9 @@ import MainTabNavigator from './src/navigation/MainTabNavigator';
 import { AuthProvider, useAuth } from './src/context/AuthContext';
 import { View, ActivityIndicator } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { CategoryProvider } from './src/store/contexts/CategoryContext';
+import { WalletProvider } from './src/store/contexts/WalletProvider';
+
 
 const Root = () => {
   const { userToken, loading, signOut } = useAuth();
@@ -21,13 +24,18 @@ const Root = () => {
   return userToken ? <MainTabNavigator onLogout={signOut} /> : <AuthNavigator />;
 };
 
+
 const App = () => {
   return (
     <SafeAreaProvider>
       <AuthProvider>
-        <NavigationContainer>
-          <Root />
-        </NavigationContainer>
+        <CategoryProvider>
+          <WalletProvider>
+            <NavigationContainer>
+              <Root />
+            </NavigationContainer>
+          </WalletProvider>
+        </CategoryProvider>
       </AuthProvider>
     </SafeAreaProvider>
   );

@@ -7,14 +7,21 @@ import {
   TouchableOpacity,
   ActivityIndicator,
   Alert,
+  RefreshControl,
+  Dimensions,
 } from 'react-native';
 import Ionicons from '@react-native-vector-icons/ionicons';
 import { StackNavigationProp } from '@react-navigation/stack';
 import { useNavigation } from '@react-navigation/native';
 import { BottomTabNavigationProp } from '@react-navigation/bottom-tabs';
+import { LineChart } from 'react-native-chart-kit';
 import { Transaction } from '../../types/transaction';
+import { transactionAPI } from '../../services/transactionApi';
+import { 
+  getMonthlyExpenses, 
+  formatNumber 
+} from '../../utils/chartDataHelper';
 import TransactionItem from '../../components/transaction/TransactionItem';
-import SimpleBarChart from '../../components/charts/SimpleBarChart';
 import { dashboardAPI, DashboardData } from '../../services/dashboardApi';
 
 // Types untuk tab navigation
@@ -51,8 +58,9 @@ const DashboardScreen: React.FC<Props> = ({ navigation }) => {
   const [totalIncome, setTotalIncome] = useState(0);
   const [totalExpense, setTotalExpense] = useState(0);
   const [recentTransactions, setRecentTransactions] = useState<Transaction[]>([]);
-  const [chartData, setChartData] = useState<any[]>([]);
-
+  const [refreshing, setRefreshing] = useState(false);
+  const [transactions, setTransactions] = useState<Transaction[]>([]);
+  
   // Tab navigation untuk switch tab
   const tabNavigation = useNavigation<TabNavigationProp>();
 
@@ -71,20 +79,25 @@ const DashboardScreen: React.FC<Props> = ({ navigation }) => {
       setTotalExpense(data.summary.expense);
       setRecentTransactions(data.recent_transactions);
 
-      // Transform chart data for SimpleBarChart
-      const transformedChartData = data.chart.map(item => ({
-        label: new Date(item.date).toLocaleDateString('id-ID', { month: 'short', day: 'numeric' }),
-        value: item.expense, // Using expense for the chart, adjust as needed
-        color: '#007bff'
-      }));
-      setChartData(transformedChartData);
+      // Load all transactions for chart calculations
+      const transactionResponse = await transactionAPI.getAll();
+      setTransactions(transactionResponse.data);
     } catch (error) {
       console.error('Error loading dashboard data:', error);
       Alert.alert('Error', 'Failed to load dashboard data');
     } finally {
       setLoading(false);
+      setRefreshing(false);
     }
   };
+
+  const onRefresh = () => {
+    setRefreshing(true);
+    loadDashboardData();
+  };
+
+  // Ambil data untuk chart bulanan
+  const { labels: monthlyLabels, data: monthlyData } = getMonthlyExpenses(transactions, 2026);
 
   const formatCurrency = (amount: number) => {
     return new Intl.NumberFormat('id-ID', {
@@ -94,7 +107,6 @@ const DashboardScreen: React.FC<Props> = ({ navigation }) => {
     }).format(amount);
   };
 
-  // PERBAIKAN: Navigate ke tab Transactions
   const handleViewAllTransactions = () => {
     tabNavigation.navigate('Transactions');
   };
@@ -105,35 +117,41 @@ const DashboardScreen: React.FC<Props> = ({ navigation }) => {
     });
   };
 
-  // Remove hardcoded chartData, use the one from state
-  // const chartData = [
-  //    { label: 'Jan', value: 3000000, color: '#007bff' },
-  //    { label: 'Feb', value: 4500000, color: '#28a745' },
-  //    { label: 'Mar', value: 2800000, color: '#ffc107' },
-  //    { label: 'Apr', value: 5200000, color: '#dc3545' },
-  //    { label: 'Mei', value: 4100000, color: '#6f42c1' },
-  //    { label: 'Jun', value: 3900000, color: '#17a2b8' },
-  // ];
 
-  // Remove unused chartConfig
-  // const chartConfig = {
-  //   backgroundColor: '#ffffff',
-  //   backgroundGradientFrom: '#ffffff',
-  //   backgroundGradientTo: '#ffffff',
-  //   decimalPlaces: 0,
-  //   color: (opacity = 1) => `rgba(0, 123, 255, ${opacity})`,
-  //   labelColor: (opacity = 1) => `rgba(0, 0, 0, ${opacity})`,
-  //   style: {
-  //     borderRadius: 16,
-  //   },
-  //   propsForDots: {
-  //     r: '4',
-  //     strokeWidth: '2',
-  //     stroke: '#007bff',
-  //   },
-  // };
+  // Chart data untuk LineChart (Monthly)
+  const monthlyChartData = {
+    labels: monthlyLabels,
+    datasets: [
+      {
+        data: monthlyData,
+        color: (opacity = 1) => `rgba(220, 53, 69, ${opacity})`, // Red untuk pengeluaran
+        strokeWidth: 3,
+      },
+    ],
+  };
 
-  if (loading) {
+  const chartConfig = {
+    backgroundColor: '#ffffff',
+    backgroundGradientFrom: '#ffffff',
+    backgroundGradientTo: '#ffffff',
+    decimalPlaces: 0,
+    color: (opacity = 1) => `rgba(0, 0, 0, ${opacity})`,
+    labelColor: (opacity = 1) => `rgba(0, 0, 0, ${opacity})`,
+    style: {
+      borderRadius: 16,
+    },
+    propsForDots: {
+      r: '5',
+      strokeWidth: '2',
+      stroke: '#dc3545',
+    },
+    formatYLabel: (value: string) => {
+      const num = parseInt(value, 10);
+      return formatNumber(num);
+    },
+  };
+
+  if (loading && !refreshing) {
     return (
       <View style={styles.centered}>
         <ActivityIndicator size="large" color="#007bff" />
@@ -143,17 +161,33 @@ const DashboardScreen: React.FC<Props> = ({ navigation }) => {
   }
 
   return (
-    <ScrollView style={styles.container} showsVerticalScrollIndicator={false}>
-      {/* Header Greeting dengan warna biru dan border bawah besar */}
-      <View style={styles.greetingContainer}>
-        <Text style={styles.greeting}>
-          Halo {userName}, Selamat Datang!
-        </Text>
+    <ScrollView 
+      style={styles.container} 
+      showsVerticalScrollIndicator={false}
+      refreshControl={
+        <RefreshControl
+          refreshing={refreshing}
+          onRefresh={onRefresh}
+          colors={['#007bff']}
+          tintColor="#007bff"
+        />
+      }
+    >
+      {/* Header Greeting */}
+      <View style={styles.header}>
+        <View>
+          <Text style={styles.greeting}>Halo {userName},</Text>
+          <Text style={styles.welcome}>Selamat Datang!</Text>
+        </View>
       </View>
 
       {/* Total Saldo Card */}
       <View style={styles.balanceCard}>
-        <Text style={styles.balanceTitle}>TOTAL SALDO</Text>
+        <View style={styles.balanceHeader}>
+          <Ionicons name="wallet-outline" size={20} color="#007bff" />
+          <Text style={styles.balanceTitle}>TOTAL SALDO</Text>
+        </View>
+        
         <Text style={styles.balanceAmount}>
           {formatCurrency(totalBalance)}
         </Text>
@@ -188,20 +222,57 @@ const DashboardScreen: React.FC<Props> = ({ navigation }) => {
         </View>
       </View>
 
-      {/* Statistik Bulanan */}
+      {/* Statistik Bulanan Chart */}
       <View style={styles.section}>
-        <Text style={styles.sectionTitle}>Statistik Bulanan</Text>
-        <View style={styles.chartContainer}>
-         <SimpleBarChart
-      data={chartData}
-      height={180}
-      showValues={true}
-      title="Pengeluaran Per Bulan (Rp)"
-    />
-        </View>
+        <Text style={styles.sectionTitle}>Statistik Bulanan 2026</Text>
+        <Text style={styles.sectionSubtitle}>Pengeluaran per bulan</Text>
+        
+        {monthlyData.some(amount => amount > 0) ? (
+          <View style={styles.chartContainer}>
+            <LineChart
+              data={monthlyChartData}
+              width={Dimensions.get('window').width - 80}
+              height={200}
+              chartConfig={chartConfig}
+              bezier
+              style={styles.chart}
+              fromZero={true}
+              withInnerLines={true}
+              withOuterLines={true}
+              withVerticalLines={true}
+              withHorizontalLines={true}
+              segments={5}
+            />
+            
+            {/* Bulan dengan pengeluaran tertinggi */}
+            <View style={styles.chartStats}>
+              {monthlyData.length > 0 && (
+                <>
+                  <View style={styles.statRow}>
+                    <Text style={styles.statLabelSmall}>Bulan Tertinggi:</Text>
+                    <Text style={styles.statValueSmall}>
+                      {monthlyLabels[monthlyData.indexOf(Math.max(...monthlyData))]}
+                    </Text>
+                  </View>
+                  <View style={styles.statRow}>
+                    <Text style={styles.statLabelSmall}>Total Pengeluaran:</Text>
+                    <Text style={[styles.statValueSmall, styles.expenseText]}>
+                      {formatCurrency(monthlyData.reduce((a, b) => a + b, 0))}
+                    </Text>
+                  </View>
+                </>
+              )}
+            </View>
+          </View>
+        ) : (
+          <View style={styles.emptyChart}>
+            <Ionicons name="stats-chart-outline" size={48} color="#ccc" />
+            <Text style={styles.emptyChartText}>Belum ada data pengeluaran bulanan</Text>
+          </View>
+        )}
       </View>
 
-      {/* Recent Transactions Header - POSISI DIBALIK */}
+      {/* Recent Transactions Header */}
       <View style={styles.transactionHeader}>
         <Text style={styles.sectionTitleLeft}>Transaksi Terakhir</Text>
         
@@ -212,13 +283,26 @@ const DashboardScreen: React.FC<Props> = ({ navigation }) => {
 
       {/* Recent Transactions List */}
       <View style={styles.transactionList}>
-        {recentTransactions.map(transaction => (
-          <TransactionItem
-            key={transaction.id}
-            transaction={transaction}
-            onPress={() => handleTransactionPress(transaction)}
-          />
-        ))}
+        {recentTransactions.length > 0 ? (
+          recentTransactions.map(transaction => (
+            <TransactionItem
+              key={transaction.id}
+              transaction={transaction}
+              onPress={() => handleTransactionPress(transaction)}
+            />
+          ))
+        ) : (
+          <View style={styles.emptyTransactions}>
+            <Ionicons name="receipt-outline" size={48} color="#ccc" />
+            <Text style={styles.emptyTransactionsText}>Belum ada transaksi</Text>
+            <TouchableOpacity 
+              style={styles.addTransactionButton}
+              onPress={() => tabNavigation.navigate('Add')}
+            >
+              <Text style={styles.addTransactionText}>Tambah Transaksi Pertama</Text>
+            </TouchableOpacity>
+          </View>
+        )}
       </View>
     </ScrollView>
   );
@@ -228,6 +312,7 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: '#f8f9fa',
+    paddingTop: 50
   },
   centered: {
     flex: 1,
@@ -237,48 +322,58 @@ const styles = StyleSheet.create({
   loadingText: {
     marginTop: 12,
     color: '#666',
+    fontSize: 16,
   },
-  // PERBAIKAN: Greeting dengan border bawah lebih besar dan warna biru
-  greetingContainer: {
+  header: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
     paddingHorizontal: 20,
-    paddingTop: 24,
-    paddingBottom: 20,
+    paddingVertical: 16,
     backgroundColor: '#fff',
-    borderBottomWidth: 2,
+    borderBottomWidth: 1,
     borderBottomColor: '#eaeaea',
-    marginBottom: 20,
   },
   greeting: {
+    fontSize: 16,
+    fontWeight: '600',
+    color: '#333',
+  },
+  welcome: {
     fontSize: 20,
     fontWeight: '700',
-    color: '#007bff', // WARNA BIRU
-    textAlign: 'center',
+    color: '#333',
+    marginTop: 2,
   },
   balanceCard: {
-    backgroundColor: '#fff',
-    marginHorizontal: 20,
-    marginBottom: 20,
-    borderRadius: 16,
-    padding: 24,
+    backgroundColor: '#ffffff',
+    margin: 20,
+    borderRadius: 20,
+    padding: 25,
+    elevation: 5,
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.1,
+    shadowOpacity: 0.15,
     shadowRadius: 8,
-    elevation: 4,
+  },
+  balanceHeader: {
+    flexDirection: 'row',
     alignItems: 'center',
+    marginBottom: 8,
   },
   balanceTitle: {
     fontSize: 14,
-    color: '#666',
+    color: 'rgba(0, 0, 0, 0.9)',
     fontWeight: '600',
-    marginBottom: 8,
-    letterSpacing: 1,
+    marginLeft: 8,
+    letterSpacing: 0.5,
   },
   balanceAmount: {
     fontSize: 36,
     fontWeight: 'bold',
-    color: '#1a1a1a',
-    marginBottom: 24,
+    color: '#000000',
+    marginBottom: 25,
+    textAlign: 'center',
   },
   statsContainer: {
     flexDirection: 'row',
@@ -319,9 +414,11 @@ const styles = StyleSheet.create({
   },
   incomeText: {
     color: '#28a745',
+    fontSize: 16
   },
   expenseText: {
     color: '#dc3545',
+    fontSize: 16
   },
   divider: {
     width: 1,
@@ -329,6 +426,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#eaeaea',
     marginHorizontal: 16,
   },
+  // Section
   section: {
     backgroundColor: '#fff',
     marginHorizontal: 20,
@@ -341,13 +439,19 @@ const styles = StyleSheet.create({
     shadowRadius: 4,
     elevation: 3,
   },
+  sectionHeader: {
+    marginBottom: 16,
+  },
   sectionTitle: {
     fontSize: 18,
     fontWeight: 'bold',
     color: '#1a1a1a',
-    marginBottom: 16,
+    marginBottom: 4,
   },
-  // PERBAIKAN: Title untuk posisi kiri
+  sectionSubtitle: {
+    fontSize: 14,
+    color: '#666',
+  },
   sectionTitleLeft: {
     fontSize: 18,
     fontWeight: 'bold',
@@ -355,20 +459,53 @@ const styles = StyleSheet.create({
   },
   chartContainer: {
     alignItems: 'center',
+    marginTop: 8,
   },
   chart: {
     borderRadius: 16,
-    marginLeft: -20,
+    marginLeft: -30,
   },
-  // PERBAIKAN: Transaction header dengan posisi terbalik
+  chartStats: {
+    marginTop: 16,
+    width: '100%',
+    backgroundColor: '#f8f9fa',
+    borderRadius: 12,
+    padding: 16,
+  },
+  statRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 8,
+  },
+  statLabelSmall: {
+    fontSize: 14,
+    color: '#666',
+  },
+  statValueSmall: {
+    fontSize: 14,
+    fontWeight: '600',
+    color: '#1a1a1a',
+  },
+  emptyChart: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingVertical: 40,
+  },
+  emptyChartText: {
+    fontSize: 16,
+    color: '#666',
+    marginTop: 12,
+    textAlign: 'center',
+  },
   transactionHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
     paddingHorizontal: 20,
     marginBottom: 12,
+    marginTop: 8,
   },
-  // PERBAIKAN: Link di kanan
   allTransactionsLink: {
     fontSize: 14,
     color: '#007bff',
@@ -377,6 +514,28 @@ const styles = StyleSheet.create({
   transactionList: {
     paddingHorizontal: 20,
     paddingBottom: 40,
+  },
+  emptyTransactions: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingVertical: 40,
+  },
+  emptyTransactionsText: {
+    fontSize: 16,
+    color: '#666',
+    marginTop: 12,
+    marginBottom: 16,
+  },
+  addTransactionButton: {
+    backgroundColor: '#007bff',
+    borderRadius: 8,
+    paddingHorizontal: 24,
+    paddingVertical: 12,
+  },
+  addTransactionText: {
+    color: '#fff',
+    fontSize: 14,
+    fontWeight: '600',
   },
 });
 
