@@ -77,11 +77,11 @@ const DashboardScreen: React.FC<Props> = ({ navigation }) => {
       setTotalBalance(data.summary.total_balance);
       setTotalIncome(data.summary.income);
       setTotalExpense(data.summary.expense);
-      setRecentTransactions(data.recent_transactions);
+      setRecentTransactions(Array.isArray(data.recent_transactions) ? data.recent_transactions : []);
 
       // Load all transactions for chart calculations
       const transactionResponse = await transactionAPI.getAll();
-      setTransactions(transactionResponse.data);
+      setTransactions(Array.isArray(transactionResponse.data) ? transactionResponse.data : []);
     } catch (error) {
       console.error('Error loading dashboard data:', error);
       Alert.alert('Error', 'Failed to load dashboard data');

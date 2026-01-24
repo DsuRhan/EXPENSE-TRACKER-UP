@@ -48,7 +48,7 @@ const ProfileScreen = () => {
           <Text style={styles.sectionTitle}>Pengaturan Akun</Text>
           
           {/* Menu Items */}
-          <TouchableOpacity style={styles.menuItem}>
+          <TouchableOpacity style={styles.menuItem} onPress={() => (navigation as any).navigate('EditProfile')}>
             <View style={styles.menuItemLeft}>
               <Ionicons name="person-outline" size={22} color="#4A6FA5" />
               <Text style={styles.menuItemText}>Edit Profil</Text>
@@ -56,7 +56,7 @@ const ProfileScreen = () => {
             <Ionicons name="chevron-forward" size={20} color="#999" />
           </TouchableOpacity>
 
-          <TouchableOpacity style={styles.menuItem}>
+          <TouchableOpacity style={styles.menuItem} onPress={() => (navigation as any).navigate('Notifications')}>
             <View style={styles.menuItemLeft}>
               <Ionicons name="notifications-outline" size={22} color="#4A6FA5" />
               <Text style={styles.menuItemText}>Notifikasi</Text>
@@ -64,7 +64,7 @@ const ProfileScreen = () => {
             <Ionicons name="chevron-forward" size={20} color="#999" />
           </TouchableOpacity>
 
-          <TouchableOpacity style={styles.menuItem}>
+          <TouchableOpacity style={styles.menuItem} onPress={() => (navigation as any).navigate('Security')}>
             <View style={styles.menuItemLeft}>
               <Ionicons name="shield-checkmark-outline" size={22} color="#4A6FA5" />
               <Text style={styles.menuItemText}>Keamanan</Text>
@@ -72,7 +72,7 @@ const ProfileScreen = () => {
             <Ionicons name="chevron-forward" size={20} color="#999" />
           </TouchableOpacity>
 
-          <TouchableOpacity style={styles.menuItem}>
+          <TouchableOpacity style={styles.menuItem} onPress={() => (navigation as any).navigate('Language')}>
             <View style={styles.menuItemLeft}>
               <Ionicons name="language-outline" size={22} color="#4A6FA5" />
               <Text style={styles.menuItemText}>Bahasa</Text>
@@ -97,7 +97,7 @@ const ProfileScreen = () => {
             <Ionicons name="chevron-forward" size={20} color="#999" />
           </TouchableOpacity>
 
-          <TouchableOpacity style={styles.menuItem}>
+          <TouchableOpacity style={styles.menuItem} onPress={() => (navigation as any).navigate('HelpFAQ')}>
             <View style={styles.menuItemLeft}>
               <Ionicons name="help-circle-outline" size={22} color="#4A6FA5" />
               <Text style={styles.menuItemText}>Bantuan & FAQ</Text>
@@ -136,7 +136,7 @@ const ProfileScreen = () => {
         </View>
 
         {/* Logout Button */}
-        <TouchableOpacity style={styles.logoutButton}>
+        <TouchableOpacity style={styles.logoutButton} onPress={() => (navigation as any).navigate('Logout')}>
           <Ionicons name="log-out-outline" size={22} color="#fff" />
           <Text style={styles.logoutButtonText}>Logout</Text>
         </TouchableOpacity>

@@ -76,9 +76,9 @@ const WalletFormScreen: React.FC<Props> = ({ navigation, route }) => {
     }
     
     // Validate initial balance (if provided)
-    if (initialBalance.trim() && isNaN(parseInt(initialBalance))) {
+    if (initialBalance.trim() && isNaN(parseInt(initialBalance, 10))) {
       newErrors.initialBalance = 'Saldo harus berupa angka';
-    } else if (parseInt(initialBalance) < 0) {
+    } else if (parseInt(initialBalance, 10) < 0) {
       newErrors.initialBalance = 'Saldo tidak boleh negatif';
     }
     
@@ -136,9 +136,9 @@ const WalletFormScreen: React.FC<Props> = ({ navigation, route }) => {
         }
         break;
       case 'initialBalance':
-        if (initialBalance.trim() && isNaN(parseInt(initialBalance))) {
+        if (initialBalance.trim() && isNaN(parseInt(initialBalance, 10))) {
           setErrors(prev => ({ ...prev, initialBalance: 'Saldo harus berupa angka' }));
-        } else if (parseInt(initialBalance) < 0) {
+        } else if (parseInt(initialBalance, 10) < 0) {
           setErrors(prev => ({ ...prev, initialBalance: 'Saldo tidak boleh negatif' }));
         }
         break;
@@ -163,7 +163,7 @@ const WalletFormScreen: React.FC<Props> = ({ navigation, route }) => {
         await walletAPI.create({
           name: name.trim(),
           type,
-          initialBalance: initialBalance ? parseInt(initialBalance) : 0,
+          initialBalance: initialBalance ? parseInt(initialBalance, 10) : 0,
         });
       }
       

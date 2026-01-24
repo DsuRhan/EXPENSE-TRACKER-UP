@@ -1,48 +1,128 @@
 import React, { useState, useEffect } from 'react';
+import {
+  View,
+  Text,
+  StyleSheet,
+  StatusBar,
+} from 'react-native';
+import Ionicons from '@react-native-vector-icons/ionicons';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { NavigationContainer } from '@react-navigation/native';
+import { useAuth } from '../context/AuthContext';
 import AuthNavigator from './AuthNavigator';
 import MainTabNavigator from './MainTabNavigator';
 import LoadingSpinner from '../components/common/LoadingScreen';
 
-const AppNavigator = () => {
-  const [isAuthenticated, setIsAuthenticated] = useState(false);
-  const [isLoading, setIsLoading] = useState(true);
+const SplashComponent = () => {
+  return (
+    <SafeAreaView style={styles.container}>
+      <StatusBar 
+        backgroundColor="#007AFF" 
+        barStyle="light-content" 
+      />
+      
+      <View style={styles.content}>
+        {/* Icon Wallet */}
+        <Ionicons 
+          name="wallet" 
+          size={80} 
+          color="#fff" 
+          style={styles.icon}
+        />
+        
+        {/* Text "Smart Expense" */}
+        <Text style={styles.title}>Smart Expense</Text>
+        
+        {/* Text "Tracker" di bawah */}
+        <Text style={styles.subtitle}>Tracker</Text>
+      </View>
+      
+      {/* Loading indicator di bawah */}
+      <View style={styles.loadingContainer}>
+        <View style={styles.loadingDot} />
+        <View style={styles.loadingDot} />
+        <View style={styles.loadingDot} />
+      </View>
+    </SafeAreaView>
+  );
+};
 
-  // Simulasi cek auth status
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: '#007AFF',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  content: {
+    alignItems: 'center',
+    marginBottom: 50,
+  },
+  icon: {
+    marginBottom: 20,
+  },
+  title: {
+    fontSize: 36,
+    fontWeight: 'bold',
+    color: '#fff',
+    letterSpacing: 1,
+  },
+  subtitle: {
+    fontSize: 24,
+    fontWeight: '300',
+    color: '#fff',
+    marginTop: -5,
+    letterSpacing: 2,
+  },
+  loadingContainer: {
+    flexDirection: 'row',
+    position: 'absolute',
+    bottom: 60,
+  },
+  loadingDot: {
+    width: 10,
+    height: 10,
+    borderRadius: 5,
+    backgroundColor: '#fff',
+    marginHorizontal: 5,
+    opacity: 0.6,
+  },
+});
+
+const AppNavigator = () => {
+  const [showSplash, setShowSplash] = useState(true);
+  const { userToken, loading, signOut } = useAuth();
+
   useEffect(() => {
-    // Untuk testing, set false agar tetap di login screen
     const timer = setTimeout(() => {
-      setIsAuthenticated(false); // SET FALSE untuk testing
-      setIsLoading(false);
-    }, 1000);
+      setShowSplash(false);
+    }, 3000);
     
     return () => clearTimeout(timer);
   }, []);
 
-  // Simple login function
-  const handleLoginSuccess = () => {
-    console.log('Login success! Navigating to main...');
-    setIsAuthenticated(true);
-  };
-
   // Simple logout function  
-  const handleLogout = () => {
+  const handleLogout = async () => {
     console.log('Logging out...');
-    setIsAuthenticated(false);
+    await signOut();
   };
 
-  if (isLoading) {
+  if (showSplash) {
+    return <SplashComponent />;
+  }
+
+  if (loading) {
     return <LoadingSpinner />;
   }
 
-  console.log('Current auth state:', isAuthenticated ? 'AUTHENTICATED' : 'NOT AUTHENTICATED');
+  console.log('Current auth state:', userToken ? 'AUTHENTICATED' : 'NOT AUTHENTICATED');
 
   return (
     <NavigationContainer>
-      {isAuthenticated ? (
+      {userToken ? (
         <MainTabNavigator onLogout={handleLogout} />
       ) : (
-        <AuthNavigator onLoginSuccess={handleLoginSuccess} />
+        <AuthNavigator onLoginSuccess={() => {}} />
       )}
     </NavigationContainer>
   );

@@ -45,7 +45,7 @@ const MonthlyExpenseChart: React.FC<MonthlyExpenseChartProps> = ({
       stroke: '#dc3545',
     },
     formatYLabel: (value: string) => {
-      const num = parseInt(value);
+      const num = parseInt(value, 10);
       return formatNumber(num);
     },
   };

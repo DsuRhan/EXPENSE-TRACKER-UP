@@ -225,7 +225,7 @@ const TransactionFormScreen: React.FC<Props> = ({ navigation, route }) => {
   };
 
   const handleAmountChange = (text: string) => {
-    const num = parseInt(text.replace(/[^0-9]/g, '') || '0');
+    const num = parseInt(text.replace(/[^0-9]/g, '') || '0', 10);
     setFormData({ ...formData, amount: num });
     clearError('amount');
   };

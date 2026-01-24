@@ -24,12 +24,12 @@ exports.Prisma = Prisma
 exports.$Enums = {}
 
 /**
- * Prisma Client JS version: 7.2.0
- * Query Engine version: 0c8ef2ce45c83248ab3df073180d5eda9e8be7a3
+ * Prisma Client JS version: 7.3.0
+ * Query Engine version: 9d6ad21cbbceab97458517b147a6a09ff43aa735
  */
 Prisma.prismaVersion = {
-  client: "7.2.0",
-  engine: "0c8ef2ce45c83248ab3df073180d5eda9e8be7a3"
+  client: "7.3.0",
+  engine: "9d6ad21cbbceab97458517b147a6a09ff43aa735"
 }
 
 Prisma.PrismaClientKnownRequestError = () => {
@@ -146,7 +146,6 @@ exports.Prisma.BudgetScalarFieldEnum = {
 exports.Prisma.CategoryScalarFieldEnum = {
   id: 'id',
   name: 'name',
-  icon: 'icon',
   type: 'type',
   created_at: 'created_at',
   deleted_at: 'deleted_at',
@@ -250,6 +249,22 @@ exports.Prisma.NullsOrder = {
   first: 'first',
   last: 'last'
 };
+exports.CategoryOption = exports.$Enums.CategoryOption = {
+  FOOD_AND_DRINK: 'FOOD_AND_DRINK',
+  TRANSPORTATION: 'TRANSPORTATION',
+  SHOPPING: 'SHOPPING',
+  ENTERTAINMENT: 'ENTERTAINMENT',
+  BILLS: 'BILLS',
+  HEALTH: 'HEALTH',
+  EDUCATION: 'EDUCATION',
+  OTHER_EXPENSE: 'OTHER_EXPENSE',
+  SALARY: 'SALARY',
+  BONUS: 'BONUS',
+  INVESTMENT: 'INVESTMENT',
+  FREELANCE: 'FREELANCE',
+  OTHER_INCOME: 'OTHER_INCOME'
+};
+
 exports.TransactionType = exports.$Enums.TransactionType = {
   INCOME: 'INCOME',
   EXPENSE: 'EXPENSE'
@@ -263,6 +278,13 @@ exports.OtpType = exports.$Enums.OtpType = {
 exports.UserRole = exports.$Enums.UserRole = {
   USER: 'USER',
   ADMIN: 'ADMIN'
+};
+
+exports.WalletType = exports.$Enums.WalletType = {
+  CASH: 'CASH',
+  BANK: 'BANK',
+  E_WALLET: 'E_WALLET',
+  SAVINGS: 'SAVINGS'
 };
 
 exports.Prisma.ModelName = {

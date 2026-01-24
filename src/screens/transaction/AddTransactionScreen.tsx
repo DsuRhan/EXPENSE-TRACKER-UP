@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import {
   View,
   Text,
@@ -65,7 +65,7 @@ const AddTransactionScreen: React.FC<Props> = ({ navigation }) => {
 
   const formatCurrency = (value: string) => {
     if (!value) return 'Rp 0';
-    const num = parseInt(value.replace(/\D/g, '') || '0');
+    const num = parseInt(value.replace(/\D/g, '') || '0', 10);
     return new Intl.NumberFormat('id-ID', {
       style: 'currency',
       currency: 'IDR',
@@ -86,7 +86,7 @@ const AddTransactionScreen: React.FC<Props> = ({ navigation }) => {
     // Validate amount
     if (!amount.trim()) {
       newErrors.amount = 'Jumlah harus diisi';
-    } else if (parseInt(amount) <= 0) {
+    } else if (parseInt(amount, 10) <= 0) {
       newErrors.amount = 'Jumlah harus lebih dari 0';
     }
     
@@ -176,7 +176,7 @@ const AddTransactionScreen: React.FC<Props> = ({ navigation }) => {
       case 'amount':
         if (!amount.trim()) {
           setErrors(prev => ({ ...prev, amount: 'Jumlah harus diisi' }));
-        } else if (parseInt(amount) <= 0) {
+        } else if (parseInt(amount, 10) <= 0) {
           setErrors(prev => ({ ...prev, amount: 'Jumlah harus lebih dari 0' }));
         }
         break;
@@ -202,7 +202,7 @@ const AddTransactionScreen: React.FC<Props> = ({ navigation }) => {
       // Prepare transaction data
       const transactionData = {
         type: transactionType,
-        amount: parseInt(amount),
+        amount: parseInt(amount, 10),
         description: title,
         categoryId: selectedCategory!.id,
         walletId: selectedWallet!.id,

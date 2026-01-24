@@ -1,43 +1,21 @@
 import React from 'react';
-import { NavigationContainer } from '@react-navigation/native';
-import AuthNavigator from './src/navigation/AuthNavigator';
-import MainTabNavigator from './src/navigation/MainTabNavigator';
-import { AuthProvider, useAuth } from './src/context/AuthContext';
-import { View, ActivityIndicator } from 'react-native';
-import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { AuthProvider } from './src/context/AuthContext';
 import { CategoryProvider } from './src/store/contexts/CategoryContext';
 import { WalletProvider } from './src/store/contexts/WalletProvider';
-
-
-const Root = () => {
-  const { userToken, loading, signOut } = useAuth();
-
-  if (loading) {
-    return (
-      <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
-        <ActivityIndicator size="large" />
-      </View>
-    );
-  }
-
-  // When authenticated, show the main tab navigator and wire logout to AuthContext
-  return userToken ? <MainTabNavigator onLogout={signOut} /> : <AuthNavigator />;
-};
-
+import AppNavigator from './src/navigation/AppNavigator';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 const App = () => {
   return (
-    <SafeAreaProvider>
-      <AuthProvider>
-        <CategoryProvider>
-          <WalletProvider>
-            <NavigationContainer>
-              <Root />
-            </NavigationContainer>
-          </WalletProvider>
-        </CategoryProvider>
-      </AuthProvider>
-    </SafeAreaProvider>
+  <SafeAreaProvider>
+    <AuthProvider>
+      <CategoryProvider>
+        <WalletProvider>
+          <AppNavigator />
+        </WalletProvider>
+      </CategoryProvider>
+    </AuthProvider>
+  </SafeAreaProvider>
   );
 };
 
