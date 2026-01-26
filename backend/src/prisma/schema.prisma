@@ -49,6 +49,7 @@ enum CategoryOption {
   OTHER_INCOME
 }
 
+  
 enum WalletType {
   CASH
   BANK

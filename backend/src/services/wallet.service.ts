@@ -1,5 +1,9 @@
+// services/wallet.service.ts
 import { WalletRepository } from '../repositories/wallet.repository';
-import prisma from '../database'; // <--- Import singleton prisma di sini
+import prisma from '../database';
+// 👇 1. Import Enum dari generated prisma
+import { WalletType } from '../generated'; 
+
 export class WalletService { 
     private walletRepo: WalletRepository;
 
@@ -11,43 +15,83 @@ export class WalletService {
         return await this.walletRepo.findAll(userId);
     }
 
-    async createWallet(userId: string, data: { name: string; type: string; initialBalance?: number; balance?: number }) {
-       // Handle both initialBalance (from frontend) and balance (direct) fields
-       const balance = data.initialBalance !== undefined ? data.initialBalance : (data.balance || 0);
+   async createWallet(
+  userId: string,
+  data: {
+    name: string;
+    type: string;
+    initialBalance?: number;
+    balance?: number;
+  }
+) {
+  // 1️⃣ Tentukan balance (prioritas initialBalance dari frontend)
+  const balance =
+    data.initialBalance !== undefined
+      ? data.initialBalance
+      : data.balance ?? 0;
 
-       return await this.walletRepo.create({
-        name: data.name,
-        type: data.type,
-        balance: balance,
-        user_id: userId
-       });
-    }
+  // 2️⃣ Validasi tipe wallet (string → enum)
+  const isValidType = Object.values(WalletType).includes(
+    data.type as WalletType
+  );
 
-  async updateWallet(userId: string, walletId: string, data: any) {
-    const wallet = await this.walletRepo.findById(walletId);
-    
-    if (!wallet || wallet.user_id !== userId) {
-      const error: any = new Error("Wallet tidak ditemukan atau akses dilarang");
-      error.status = 404; // Set 404 Not Found
-      throw error;
-    }
-
-    return await this.walletRepo.update(walletId, {
-        name: data.name,
-        type: data.type,
-        balance: data.balance
-    });
+  if (!isValidType) {
+    throw new Error(
+      `Tipe wallet '${data.type}' tidak valid. Pilihan: ${Object.values(WalletType).join(', ')}`
+    );
   }
 
-  async deleteWallet(userId: string, walletId: string) {
-    const wallet = await this.walletRepo.findById(walletId);
-    
-    if (!wallet || wallet.user_id !== userId) {
-      const error: any = new Error("Wallet tidak ditemukan atau akses dilarang");
-      error.status = 404;
-      throw error;
+  // 3️⃣ Casting aman setelah validasi
+  const typeEnum = data.type as WalletType;
+
+  // 4️⃣ Simpan ke database
+  return await this.walletRepo.create({
+    name: data.name,
+    type: typeEnum,
+    balance,
+    user_id: userId,
+  });
+}
+
+
+    async updateWallet(userId: string, walletId: string, data: { name?: string; type?: string; balance?: number }) {
+        const wallet = await this.walletRepo.findById(walletId);
+        
+        if (!wallet || wallet.user_id !== userId) {
+            const error: any = new Error("Wallet tidak ditemukan atau akses dilarang");
+            error.status = 404;
+            throw error;
+        }
+
+        const updateData: any = {
+            name: data.name,
+            balance: data.balance
+        };
+
+        // --- VALIDASI UPDATE ---
+        // Cek jika user mengirim field 'type' untuk diupdate
+        if (data.type) {
+            const isValidType = Object.values(WalletType).includes(data.type as any);
+            
+            if (!isValidType) {
+                 throw new Error(`Tipe wallet '${data.type}' tidak valid.`);
+            }
+
+            // Assign sebagai Enum
+            updateData.type = data.type as WalletType;
+        }
+
+        return await this.walletRepo.update(walletId, updateData);
     }
 
-    return await this.walletRepo.delete(walletId);
-  }
+    async deleteWallet(userId: string, walletId: string) {
+        // ... (sama seperti sebelumnya, tidak ada perubahan karena delete cuma butuh ID)
+        const wallet = await this.walletRepo.findById(walletId);
+        if (!wallet || wallet.user_id !== userId) {
+            const error: any = new Error("Wallet tidak ditemukan");
+            error.status = 404;
+            throw error;
+        }
+        return await this.walletRepo.delete(walletId);
+    }
 }

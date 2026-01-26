@@ -84,6 +84,10 @@ router.post('/register', RateLimitMiddleware.authLimiter,authController.register
  */
 router.post('/login', RateLimitMiddleware.authLimiter, authController.login);
 
+
+router.post('/verify-otp', RateLimitMiddleware.authLimiter, authController.verifyOtp)
+
+
 /**
  * @swagger
  * /auth/me:
@@ -159,5 +163,11 @@ if (process.env.NODE_ENV === 'development') {
       return res.status(500).json({ message: 'Internal server error' });
     }
   });}
+
+router.post(
+  '/resend-otp', 
+  RateLimitMiddleware.authLimiter,
+  authController.resendOtp
+);
 
 export default router;

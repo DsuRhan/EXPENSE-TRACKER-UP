@@ -7,6 +7,12 @@ CREATE TYPE "OtpType" AS ENUM ('REGISTRATION', 'PASSWORD_RESET');
 -- CreateEnum
 CREATE TYPE "UserRole" AS ENUM ('USER', 'ADMIN');
 
+-- CreateEnum
+CREATE TYPE "CategoryOption" AS ENUM ('FOOD_AND_DRINK', 'TRANSPORTATION', 'SHOPPING', 'ENTERTAINMENT', 'BILLS', 'HEALTH', 'EDUCATION', 'OTHER_EXPENSE', 'SALARY', 'BONUS', 'INVESTMENT', 'FREELANCE', 'OTHER_INCOME');
+
+-- CreateEnum
+CREATE TYPE "WalletType" AS ENUM ('CASH', 'BANK', 'E_WALLET', 'SAVINGS');
+
 -- CreateTable
 CREATE TABLE "ActivityLog" (
     "id" SERIAL NOT NULL,
@@ -42,14 +48,26 @@ CREATE TABLE "Budget" (
 -- CreateTable
 CREATE TABLE "Category" (
     "id" SERIAL NOT NULL,
-    "name" VARCHAR NOT NULL,
-    "icon" VARCHAR,
+    "name" "CategoryOption" NOT NULL,
     "type" "TransactionType" NOT NULL,
     "created_at" TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "deleted_at" TIMESTAMP,
     "user_id" TEXT,
 
     CONSTRAINT "Category_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateTable
+CREATE TABLE "FinancialInsight" (
+    "id" TEXT NOT NULL,
+    "user_id" TEXT NOT NULL,
+    "score" INTEGER NOT NULL,
+    "status" TEXT NOT NULL,
+    "message" TEXT NOT NULL,
+    "tips" TEXT[],
+    "created_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT "FinancialInsight_pkey" PRIMARY KEY ("id")
 );
 
 -- CreateTable
@@ -112,10 +130,14 @@ CREATE TABLE "Transaction" (
     "user_id" TEXT NOT NULL,
     "category_id" INTEGER NOT NULL,
     "wallet_id" TEXT NOT NULL,
-    "amount" DECIMAL NOT NULL,
+    "name" VARCHAR(255) NOT NULL,
+    "amount" DECIMAL(19,2) NOT NULL,
     "type" "TransactionType" NOT NULL,
     "note" TEXT,
     "transaction_date" TIMESTAMP NOT NULL,
+    "created_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updated_at" TIMESTAMP(3) NOT NULL,
+    "deleted_at" TIMESTAMP,
 
     CONSTRAINT "Transaction_pkey" PRIMARY KEY ("id")
 );
@@ -138,12 +160,15 @@ CREATE TABLE "Wallet" (
     "user_id" TEXT NOT NULL,
     "name" VARCHAR NOT NULL,
     "balance" DECIMAL(12,2) NOT NULL DEFAULT 0,
-    "type" TEXT NOT NULL,
+    "type" "WalletType" NOT NULL,
     "created_at" TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "deleted_at" TIMESTAMP,
 
     CONSTRAINT "Wallet_pkey" PRIMARY KEY ("id")
 );
+
+-- CreateIndex
+CREATE INDEX "FinancialInsight_user_id_idx" ON "FinancialInsight"("user_id");
 
 -- CreateIndex
 CREATE UNIQUE INDEX "Profile_user_id_key" ON "Profile"("user_id");
@@ -171,6 +196,9 @@ ALTER TABLE "Budget" ADD CONSTRAINT "Budget_user_id_fkey" FOREIGN KEY ("user_id"
 
 -- AddForeignKey
 ALTER TABLE "Category" ADD CONSTRAINT "Category_user_id_fkey" FOREIGN KEY ("user_id") REFERENCES "User"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "FinancialInsight" ADD CONSTRAINT "FinancialInsight_user_id_fkey" FOREIGN KEY ("user_id") REFERENCES "User"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 
 -- AddForeignKey
 ALTER TABLE "Notification" ADD CONSTRAINT "Notification_user_id_fkey" FOREIGN KEY ("user_id") REFERENCES "User"("id") ON DELETE RESTRICT ON UPDATE CASCADE;

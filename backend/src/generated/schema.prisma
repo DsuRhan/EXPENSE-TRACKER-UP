@@ -151,8 +151,8 @@ model User {
 }
 
 model Wallet {
-  id         String     @id @default(uuid()) // UUID untuk keamanan ID Wallet
-  user_id    String // String karena User menggunakan UUID
+  id         String     @id @default(uuid())
+  user_id    String
   name       String     @db.VarChar
   balance    Decimal    @default(0) @db.Decimal(12, 2)
   type       WalletType
