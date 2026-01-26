@@ -8,8 +8,11 @@ import SecurityScreen from './SecurityScreen';
 import LanguageScreen from './LanguageScreen';
 import HelpFAQScreen from './HelpFAQScreen';
 import LogoutScreen from './LogoutScreen';
+import BudgetListScreen from '../budget/BudgetListScreen';
+import BudgetFormScreen from '../budget/BudgetFormScreen';
+import BudgetDetailScreen from '../budget/BudgetDetailScreen';
 
-// Define stack param list
+// Define stack param list dengan Budget
 export type ProfileStackParamList = {
   ProfileMain: undefined;
   ActivityLog: undefined;
@@ -19,6 +22,9 @@ export type ProfileStackParamList = {
   Language: undefined;
   HelpFAQ: undefined;
   Logout: undefined;
+  Budget: undefined;
+  BudgetForm: { budget?: any };
+  BudgetDetail: { budgetId: number };
 };
 
 const Stack = createStackNavigator<ProfileStackParamList>();
@@ -32,16 +38,44 @@ const ProfileStackNavigator = () => {
       }}
       initialRouteName='ProfileMain'
     >
+      {/* Main Profile Screen */}
       <Stack.Screen 
-      name="ProfileMain" 
-      component={ProfileScreen} 
+        name="ProfileMain" 
+        component={ProfileScreen} 
       />
+      
+      {/* Activity Log */}
       <Stack.Screen 
-      name="ActivityLog" 
-      component={ActivityStackNavigator} 
-      options={{
-        presentation: 'card'
-      }}
+        name="ActivityLog" 
+        component={ActivityStackNavigator} 
+        options={{
+          presentation: 'card'
+        }}
+      />
+      
+      {/* Budget Screens */}
+      <Stack.Screen 
+        name="Budget" 
+        component={BudgetListScreen} 
+        options={{
+          presentation: 'card'
+        }}
+      />
+      
+      <Stack.Screen 
+        name="BudgetForm" 
+        component={BudgetFormScreen} 
+        options={{
+          presentation: 'modal'
+        }}
+      />
+      
+      <Stack.Screen 
+        name="BudgetDetail" 
+        component={BudgetDetailScreen} 
+        options={{
+          presentation: 'card'
+        }}
       />
       <Stack.Screen 
       name="EditProfile" 
