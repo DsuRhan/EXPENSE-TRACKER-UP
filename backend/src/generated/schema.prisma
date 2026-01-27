@@ -95,6 +95,7 @@ model Profile {
   // 👇 TAMBAHAN BARU DI SINI 👇
   relationship RelationshipStatus @default(SINGLE)
   // Kita kasih default 'SINGLE' biar user baru tidak error
+  avatar       String?            @db.VarChar
 
   // Relasi ke User (Tidak berubah)
   user User @relation(fields: [user_id], references: [id], onDelete: Cascade)
@@ -230,6 +231,6 @@ enum RelationshipStatus {
   IN_RELATIONSHIP // Pacaran / Tunangan
   MARRIED // Menikah
   MARRIED_WITH_KIDS // Menikah & Punya Anak
-  DIVORCED // Cerai
   WIDOWED // Janda/Duda
+  WIDOWED_WITH_KIDS // Janda/Duda punya anak k
 }

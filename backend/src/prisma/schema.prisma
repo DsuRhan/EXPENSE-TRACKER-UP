@@ -66,7 +66,5 @@ enum RelationshipStatus {
   IN_RELATIONSHIP     // Pacaran / Tunangan
   MARRIED             // Menikah
   MARRIED_WITH_KIDS   // Menikah & Punya Anak
-  DIVORCED            // Cerai
   WIDOWED             // Janda/Duda
 }
->>>>>>> ad46def (add chat bot)

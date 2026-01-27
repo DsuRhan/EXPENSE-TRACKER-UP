@@ -192,7 +192,8 @@ exports.Prisma.ProfileScalarFieldEnum = {
   address: 'address',
   date_of_birth: 'date_of_birth',
   occupation: 'occupation',
-  relationship: 'relationship'
+  relationship: 'relationship',
+  avatar: 'avatar'
 };
 
 exports.Prisma.RefreshTokenScalarFieldEnum = {
@@ -281,8 +282,8 @@ exports.RelationshipStatus = exports.$Enums.RelationshipStatus = {
   IN_RELATIONSHIP: 'IN_RELATIONSHIP',
   MARRIED: 'MARRIED',
   MARRIED_WITH_KIDS: 'MARRIED_WITH_KIDS',
-  DIVORCED: 'DIVORCED',
-  WIDOWED: 'WIDOWED'
+  WIDOWED: 'WIDOWED',
+  WIDOWED_WITH_KIDS: 'WIDOWED_WITH_KIDS'
 };
 
 exports.UserRole = exports.$Enums.UserRole = {
