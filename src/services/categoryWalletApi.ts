@@ -51,4 +51,37 @@ export const walletAPI = {
       throw error;
     }
   },
+
+  // Create new wallet
+  create: async (data: { name: string; balance: number }) => {
+    try {
+      const response = await api.post('/wallets', data);
+      return response.data;
+    } catch (error) {
+      console.error('Error creating wallet:', error);
+      throw error;
+    }
+  },
+
+  // Update wallet
+  update: async (id: string, data: { name?: string; balance?: number }) => {
+    try {
+      const response = await api.put(`/wallets/${id}`, data);
+      return response.data;
+    } catch (error) {
+      console.error('Error updating wallet:', error);
+      throw error;
+    }
+  },
+
+  // Delete wallet
+  delete: async (id: string) => {
+    try {
+      const response = await api.delete(`/wallets/${id}`);
+      return response.data;
+    } catch (error) {
+      console.error('Error deleting wallet:', error);
+      throw error;
+    }
+  },
 };

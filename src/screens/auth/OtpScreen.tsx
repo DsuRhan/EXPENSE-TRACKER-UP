@@ -15,6 +15,7 @@ import { RouteProp } from '@react-navigation/native';
 import Ionicons from '@react-native-vector-icons/ionicons';
 import { AuthStackParamList } from '../../navigation/AuthNavigator';
 import ScreenHeader from '../../components/layout/ScreenHeader';
+import { authAPI } from '../../services/authApi';
 
 type OtpScreenNavigationProp = StackNavigationProp<AuthStackParamList, 'Otp'>;
 type OtpScreenRouteProp = RouteProp<AuthStackParamList, 'Otp'>;
@@ -25,7 +26,7 @@ interface Props {
 }
 
 const OtpScreen: React.FC<Props> = ({ navigation, route }) => {
-  const { email } = route.params;
+  const { email, userId } = route.params;
   
   const [otp, setOtp] = useState('');
   const [loading, setLoading] = useState(false);
@@ -59,31 +60,27 @@ const OtpScreen: React.FC<Props> = ({ navigation, route }) => {
     try {
       setLoading(true);
       
-      // Mock API call untuk OTP verification
-      console.log('Verifying OTP:', { email, otp });
+      console.log('Verifying OTP:', { userId, otp });
       
-      await new Promise<void>(resolve => setTimeout(resolve, 1500));
-      
-      // Simulasi: OTP 123456 adalah success, lainnya error
-      if (otp === '123456') {
-        Alert.alert(
-          'Success',
-          'Verifikasi berhasil! Anda akan diarahkan ke halaman login.',
-          [
-            {
-              text: 'OK',
-              onPress: () => navigation.navigate('Login', { 
-                message: 'Registrasi berhasil! Silakan login.' 
-              }),
-            },
-          ]
-        );
-      } else {
-        throw {
-          success: false,
-          message: 'Kode OTP salah',
-        };
-      }
+      const response = await authAPI.verifyOtp({
+        userId: userId.toString(),
+        otpCode: otp
+      });
+
+      console.log('OTP verification response:', response);
+
+      Alert.alert(
+        'Success',
+        'Verifikasi berhasil! Anda akan diarahkan ke halaman login.',
+        [
+          {
+            text: 'OK',
+            onPress: () => navigation.navigate('Login', { 
+              message: 'Registrasi berhasil! Silakan login.' 
+            }),
+          },
+        ]
+      );
       
     } catch (error: any) {
       console.log('OTP verification error:', error);
@@ -108,10 +105,11 @@ const OtpScreen: React.FC<Props> = ({ navigation, route }) => {
     try {
       setResendLoading(true);
       
-      // Mock API call untuk resend OTP
       console.log('Resending OTP to:', email);
       
-      await new Promise<void>(resolve => setTimeout(resolve, 1000));
+      const response = await authAPI.resendOtp({ email });
+      
+      console.log('Resend OTP response:', response);
       
       // Reset timer
       setTimer(60);
@@ -123,8 +121,9 @@ const OtpScreen: React.FC<Props> = ({ navigation, route }) => {
         [{ text: 'OK' }]
       );
       
-    } catch (error) {
-      Alert.alert('Error', 'Gagal mengirim ulang OTP');
+    } catch (error: any) {
+      console.log('Resend OTP error:', error);
+      Alert.alert('Error', error?.message || 'Gagal mengirim ulang OTP');
     } finally {
       setResendLoading(false);
     }

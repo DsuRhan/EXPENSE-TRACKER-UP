@@ -49,9 +49,12 @@ export const authAPI = {
   },
 
   // Verify OTP
-  verifyOtp: async (data: { email: string; otpCode: string }): Promise<any> => {
+  verifyOtp: async (data: { userId: string; otpCode: string }): Promise<any> => {
     try {
-      const response = await api.post('/auth/verify-otp', data);
+      const response = await api.post('/auth/verify-otp', {
+        userId: data.userId,
+        code: data.otpCode
+      });
       return response.data;
     } catch (error) {
       console.error('Error verifying OTP:', error);

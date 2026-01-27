@@ -50,11 +50,11 @@ const RegisterScreen: React.FC<Props> = ({ navigation }) => {
 
       console.log('Register response:', response);
 
-      Alert.alert(
-        'Success',
-        'Registrasi berhasil! Silakan login.',
-        [{ text: 'OK', onPress: () => navigation.navigate('Login', {}) }]
-      );
+      // Navigate to OTP screen with user data
+      navigation.navigate('Otp', {
+        email: values.email,
+        userId: response.data.id
+      });
 
     } catch (error: any) {
       console.log('Register error:', error);
