@@ -27,14 +27,15 @@ export const getMonthlyExpenses = (
     }
   });
   
-  const labels = [
-    'Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun',
-    'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'
-  ];
+  const monthNames = ['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
+
+
+  const labels = monthNames.filter((_, i) => i % 2 === 0);
+
   
   return {
     labels,
-    data: monthlyTotals,
+    data: monthlyTotals.filter((_, i) => i % 2 === 0),
   };
 };
 

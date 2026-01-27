@@ -124,25 +124,25 @@ const DashboardScreen: React.FC<Props> = ({ navigation }) => {
   };
 
   const chartConfig = {
-    backgroundColor: '#ffffff',
-    backgroundGradientFrom: '#ffffff',
-    backgroundGradientTo: '#ffffff',
-    decimalPlaces: 0,
-    color: (opacity = 1) => `rgba(0, 0, 0, ${opacity})`,
-    labelColor: (opacity = 1) => `rgba(0, 0, 0, ${opacity})`,
-    style: {
-      borderRadius: 16,
-    },
-    propsForDots: {
-      r: '5',
-      strokeWidth: '2',
-      stroke: '#dc3545',
-    },
-    formatYLabel: (value: string) => {
-      const num = parseInt(value);
-      return formatNumber(num);
-    },
-  };
+  backgroundColor: '#fff',
+  backgroundGradientFrom: '#fff',
+  backgroundGradientTo: '#fff',
+  decimalPlaces: 0,
+  color: (opacity = 1) => `rgba(220, 53, 69, ${opacity})`,
+  labelColor: () => '#999',
+  strokeWidth: 2,
+  propsForDots: {
+    r: '3',
+    strokeWidth: '1',
+    stroke: '#dc3545',
+  },
+  propsForBackgroundLines: {
+    strokeDasharray: '4',
+    stroke: '#eaeaea',
+  },
+  formatYLabel: value => formatNumber(Number(value)),
+};
+
 
   if (loading && !refreshing) {
     return (
@@ -223,19 +223,23 @@ const DashboardScreen: React.FC<Props> = ({ navigation }) => {
         {monthlyData.some(amount => amount > 0) ? (
           <View style={styles.chartContainer}>
             <LineChart
-              data={monthlyChartData}
-              width={Dimensions.get('window').width - 80}
-              height={200}
-              chartConfig={chartConfig}
-              bezier
-              style={styles.chart}
-              fromZero={true}
-              withInnerLines={true}
-              withOuterLines={true}
-              withVerticalLines={true}
-              withHorizontalLines={true}
-              segments={5}
-            />
+            data={monthlyChartData}
+            width={Dimensions.get('window').width - 40}
+            height={190}
+            chartConfig={chartConfig}
+            bezier
+            fromZero
+            withDots
+            withShadow={false}
+            withVerticalLines={false}
+            withHorizontalLines={true}
+            horizontalLabelRotation={0}
+            style={{
+              marginVertical: 8,
+              borderRadius: 16,
+            }}
+          />
+
             
             {/* Bulan dengan pengeluaran tertinggi */}
             <View style={styles.chartStats}>
