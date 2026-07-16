@@ -1,11 +1,11 @@
 import React from 'react';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import Ionicons from '@react-native-vector-icons/ionicons';
-import DashboardScreenWrapper from '../screens/main/DashboardScreenWrapper';
-import TransactionsScreen from '../screens/main/TransactionsScreen';
-import AddTransactionScreen from '../screens/main/AddTransactionScreen';
-import WalletsScreen from '../screens/main/WalletsScreen';
-import ProfileStackNavigator from '../screens/main/ProfileStackNavigator';
+import DashboardNavigator from '../navigation/DashboardNavigator';
+import TransactionNavigator from '../navigation/TransactionNavigator';
+import AddTransactionNavigator from '../navigation/AddTransactionNavigator';
+import WalletNavigator from '../navigation/WalletNavigator';
+import ProfileNavigator from '../navigation/ProfileNavigator';
 
 const Tab = createBottomTabNavigator();
 
@@ -43,17 +43,17 @@ const MainTabNavigator: React.FC<MainTabNavigatorProps> = ({ onLogout }) => {
         headerShown: false,
       })}
     >
-      <Tab.Screen name="Home" component={DashboardScreenWrapper} />
-      <Tab.Screen name="Transactions" component={TransactionsScreen} />
+      <Tab.Screen name="Home" component={DashboardNavigator} />
+      <Tab.Screen name="Transactions" component={TransactionNavigator} />
       <Tab.Screen 
         name="Add" 
-        component={AddTransactionScreen}
+        component={AddTransactionNavigator}
         options={{
           tabBarLabel: 'Tambah',
         }}
       />
-      <Tab.Screen name="Wallets" component={WalletsScreen} />
-      <Tab.Screen name="Profile" component={ProfileStackNavigator}>
+      <Tab.Screen name="Wallets" component={WalletNavigator} />
+      <Tab.Screen name="Profile" component={ProfileNavigator}>
       </Tab.Screen>
     </Tab.Navigator>
   );
